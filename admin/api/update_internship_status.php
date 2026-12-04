@@ -83,10 +83,10 @@ try {
     }
 
     if ($setPublishedAt) {
-        $updateStmt = $pdo->prepare("UPDATE internship_opportunities SET status = ?, published_at = NOW(), updated_at = NOW() WHERE id = ?");
+        $updateStmt = $pdo->prepare("UPDATE internship_opportunities SET status = ?, scheduled_at = NULL, published_at = NOW(), updated_at = NOW() WHERE id = ?");
         $updateStmt->execute([$newStatus, $id]);
     } else {
-        $updateStmt = $pdo->prepare("UPDATE internship_opportunities SET status = ?, updated_at = NOW() WHERE id = ?");
+        $updateStmt = $pdo->prepare("UPDATE internship_opportunities SET status = ?, scheduled_at = NULL, updated_at = NOW() WHERE id = ?");
         $updateStmt->execute([$newStatus, $id]);
     }
 

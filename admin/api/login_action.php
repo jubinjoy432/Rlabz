@@ -28,13 +28,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    if (strlen($username) < 3 || strlen($password) < 6) {
-        $_SESSION['login_attempts']++;
-        $_SESSION['last_attempt'] = time();
-        header("Location: ../login.php?error=invalid");
-        exit;
-    }
-
     try {
         $stmt = $pdo->prepare("SELECT id, password_hash FROM admin_users WHERE username = :username LIMIT 1");
         $stmt->execute(['username' => $username]);

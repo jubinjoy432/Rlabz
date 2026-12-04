@@ -40,6 +40,15 @@ $categories = array_filter(array_unique(array_map(function($p) { return trim($p[
 sort($categories);
 $departments = array_filter(array_unique(array_map(function($p) { return trim($p['department'] ?? ''); }, $projects)));
 sort($departments);
+$years = array_unique(array_map(function($p) {
+    $y = trim((string)($p['year'] ?? ''));
+    return $y !== '' ? $y : 'N/A';
+}, $projects));
+usort($years, function($a, $b) {
+    if ($a === 'N/A') return 1;
+    if ($b === 'N/A') return -1;
+    return strcmp($b, $a);
+});
 $statuses = ['Completed', 'In Development'];
 ?>
 
@@ -77,6 +86,13 @@ $statuses = ['Completed', 'In Development'];
                 <?php endforeach; ?>
             </select>
 
+            <select id="filterYear" style="padding: 0.45rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #ffffff; color: var(--text-primary); font-size: 0.85rem; font-weight: 500; cursor: pointer;">
+                <option value="">All Years</option>
+                <?php foreach($years as $yr): ?>
+                    <option value="<?php echo htmlspecialchars($yr); ?>"><?php echo htmlspecialchars($yr); ?></option>
+                <?php endforeach; ?>
+            </select>
+
             <button type="button" id="btnResetFilters" style="padding: 0.45rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #ffffff; color: var(--text-secondary); font-size: 0.82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.2s ease;">
                 <i class="fa-solid fa-rotate-left"></i> Reset
             </button>
@@ -99,7 +115,7 @@ $statuses = ['Completed', 'In Development'];
                 data-status="<?php echo htmlspecialchars($p['status'] ?? ''); ?>"
                 data-category="<?php echo htmlspecialchars($p['category'] ?? ''); ?>"
                 data-department="<?php echo htmlspecialchars($p['department'] ?? ''); ?>"
-                data-year="<?php echo htmlspecialchars($p['year'] ?? ''); ?>">
+                data-year="<?php echo htmlspecialchars(trim((string)($p['year'] ?? '')) !== '' ? trim((string)$p['year']) : 'N/A'); ?>">
                 <?php
                     $imgPath = $p['image_path'] ?? '';
                     $imgSrc = empty($imgPath) 
@@ -131,7 +147,7 @@ $statuses = ['Completed', 'In Development'];
                     <a href="../../public/project-details.html?id=<?php echo htmlspecialchars($p['slug']); ?>" class="btn-action btn-preview" target="_blank" title="Preview"><i class="fas fa-eye"></i></a>
                     <?php endif; ?>
                     <a href="../edit_project.php?id=<?php echo $p['id']; ?>" class="btn-action btn-edit" title="Edit"><i class="fas fa-edit"></i></a>
-                    <a href="../api/delete_project.php?id=<?php echo $p['id']; ?>" class="btn-action btn-delete" onclick="return confirm('Are you sure you want to delete this project?');" title="Delete"><i class="fas fa-trash"></i></a>
+                    <a href="../api/delete_project.php?id=<?php echo $p['id']; ?>" class="btn-action btn-delete" data-delete-name="<?php echo htmlspecialchars($p['title']); ?>" data-delete-type="project" data-permanent="true" title="Delete"><i class="fas fa-trash"></i></a>
                 </div>
             </li>
             <?php endforeach; ?>
@@ -162,6 +178,7 @@ $statuses = ['Completed', 'In Development'];
     const filterCategory   = document.getElementById('filterCategory');
     const filterDepartment = document.getElementById('filterDepartment');
     const filterStatus     = document.getElementById('filterStatus');
+    const filterYear       = document.getElementById('filterYear');
     const btnResetFilters  = document.getElementById('btnResetFilters');
     const countLabel       = document.getElementById('projectCountLabel');
 
@@ -182,19 +199,22 @@ $statuses = ['Completed', 'In Development'];
         const selectedCat = filterCategory ? filterCategory.value.trim() : '';
         const selectedDept = filterDepartment ? filterDepartment.value.trim() : '';
         const selectedStatus = filterStatus ? filterStatus.value.trim() : '';
+        const selectedYear = filterYear ? filterYear.value.trim() : '';
 
         filteredItems = allItems.filter(item => {
             const itemText = item.textContent.toLowerCase();
             const itemCat  = item.getAttribute('data-category') || '';
             const itemDept = item.getAttribute('data-department') || '';
             const itemStat = item.getAttribute('data-status') || '';
+            const itemYear = item.getAttribute('data-year') || '';
 
             const matchQuery = !query || itemText.includes(query);
             const matchCat   = !selectedCat || (itemCat === selectedCat);
             const matchDept  = !selectedDept || (itemDept === selectedDept);
             const matchStat  = !selectedStatus || (itemStat === selectedStatus);
+            const matchYear  = !selectedYear || (itemYear === selectedYear);
 
-            return matchQuery && matchCat && matchDept && matchStat;
+            return matchQuery && matchCat && matchDept && matchStat && matchYear;
         });
 
         if (countLabel) {
@@ -270,6 +290,7 @@ $statuses = ['Completed', 'In Development'];
     if (filterCategory) filterCategory.addEventListener('change', applyFilters);
     if (filterDepartment) filterDepartment.addEventListener('change', applyFilters);
     if (filterStatus) filterStatus.addEventListener('change', applyFilters);
+    if (filterYear) filterYear.addEventListener('change', applyFilters);
 
     if (btnResetFilters) {
         btnResetFilters.addEventListener('click', () => {
@@ -277,8 +298,30 @@ $statuses = ['Completed', 'In Development'];
             if (filterCategory) filterCategory.value = '';
             if (filterDepartment) filterDepartment.value = '';
             if (filterStatus) filterStatus.value = '';
+            if (filterYear) filterYear.value = '';
+            if (window.location.search) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
             applyFilters();
         });
+    }
+
+    // Pre-apply filters from URL query parameters (e.g., clicked from Overview cards or charts)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('status') && filterStatus) {
+        filterStatus.value = urlParams.get('status');
+    }
+    if (urlParams.has('year') && filterYear) {
+        filterYear.value = urlParams.get('year');
+    }
+    if (urlParams.has('category') && filterCategory) {
+        filterCategory.value = urlParams.get('category');
+    }
+    if (urlParams.has('department') && filterDepartment) {
+        filterDepartment.value = urlParams.get('department');
+    }
+    if (urlParams.has('search') && searchInput) {
+        searchInput.value = urlParams.get('search');
     }
 
     // Initial render

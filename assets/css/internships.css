@@ -513,16 +513,19 @@
     color: #dc2626;
     border-color: #fecaca;
 }
+
 .id-pill.id-pill-deadline.badge-warning {
     background: #fffbeb;
     color: #d97706;
     border-color: #fde68a;
 }
+
 .id-pill.id-pill-deadline.badge-notice {
     background: #f0f9ff;
     color: #0284c7;
     border-color: #bae6fd;
 }
+
 .id-pill.id-pill-deadline.badge-open {
     background: #ecfdf5;
     color: #059669;
@@ -611,8 +614,75 @@
     box-shadow: 0 4px 18px rgba(0, 44, 73, 0.04);
     margin-bottom: 2rem;
     display: flex;
+    gap: 1.75rem;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.id-header-left-group {
+    display: flex;
     gap: 1.5rem;
     align-items: flex-start;
+    flex: 1;
+    min-width: 0;
+}
+
+.id-hist-header-photo {
+    position: relative;
+    flex: 0 0 38%;
+    max-width: 420px;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--hairline-slate);
+    background: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 44, 73, 0.08);
+    align-self: center;
+}
+
+.id-hist-header-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.id-hist-header-photo:hover img {
+    transform: scale(1.03);
+}
+
+.id-hist-header-photo:hover .id-poster-overlay {
+    opacity: 1;
+}
+
+/* Historical View Full-Width Compact Flow (does NOT affect Current Internships) */
+.internship-detail-container.is-historical-view .id-content-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+}
+
+.internship-detail-container.is-historical-view .id-sidebar-col {
+    display: none !important;
+}
+
+.internship-detail-container.is-historical-view .id-main-col {
+    gap: 1.35rem;
+}
+
+.internship-detail-container.is-historical-view .id-card {
+    padding: 1.5rem 1.75rem;
+}
+
+.internship-detail-container.is-historical-view #historicalBottomBrochureSlot {
+    margin-top: 1.35rem;
+}
+
+.internship-detail-container.is-historical-view #historicalBottomBrochureSlot .id-brochure-card {
+    margin-bottom: 0;
+    border-color: var(--hairline-slate);
 }
 
 .id-company-logo-lg {
@@ -1045,6 +1115,418 @@
     transform: scale(1.08);
 }
 
+/* =====================================================
+   TWO-SECTION LISTING (CURRENT & PAST OPPORTUNITIES)
+   ===================================================== */
+.internships-section-block {
+    max-width: 1200px;
+    margin: 0 auto 3.25rem;
+}
+
+.internships-section-block:last-of-type {
+    margin-bottom: 1.5rem;
+}
+
+.internships-section-header {
+    max-width: 1200px;
+    margin: 0 auto 1.35rem;
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.internships-section-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.internships-section-kicker {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--digital-flow);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.internships-section-kicker.past-kicker {
+    color: var(--steel-slate);
+}
+
+.internships-section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--crucible-core);
+    margin: 0;
+}
+
+.internships-section-subtitle {
+    font-size: 0.88rem;
+    color: var(--steel-slate);
+    margin: 0;
+}
+
+.internships-section-count-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.38rem 0.9rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: rgba(11, 114, 206, 0.1);
+    color: var(--digital-flow);
+    border: 1px solid rgba(11, 114, 206, 0.22);
+}
+
+.internships-section-count-badge.past-badge {
+    background: #f1f5f9;
+    color: var(--slate-text);
+    border-color: var(--hairline-slate);
+}
+
+.internships-current-empty-banner {
+    max-width: calc(1200px - 3rem);
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    border-radius: 16px;
+    background: var(--pure-white);
+    border: 1px dashed var(--hairline-slate);
+    text-align: center;
+    color: var(--slate-text);
+}
+
+.internships-current-empty-banner i {
+    font-size: 2rem;
+    color: var(--digital-flow);
+    margin-bottom: 0.65rem;
+}
+
+.internships-current-empty-banner h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.15rem;
+    color: var(--crucible-core);
+    margin-bottom: 0.35rem;
+}
+
+.internships-current-empty-banner p {
+    font-size: 0.88rem;
+    color: var(--steel-slate);
+    margin: 0;
+}
+
+.past-opportunity-card {
+    border-color: #cbd5e1;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.past-opportunity-card:hover {
+    border-color: #94a3b8;
+}
+
+.ic-closed-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: 50px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+/* =====================================================
+   DETAILS PAGE: TOP FULL-WIDTH BROCHURE, PROJECT & GALLERY
+   ===================================================== */
+.id-brochure-card {
+    margin-bottom: 1.75rem;
+    border: 1.5px solid rgba(11, 114, 206, 0.22);
+    background: var(--pure-white);
+}
+
+.id-brochure-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.id-brochure-header .id-card-title {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.id-brochure-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+}
+
+.id-brochure-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.48rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--hairline-slate);
+    background: #f8fafc;
+    color: var(--crucible-core);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.id-brochure-btn:hover {
+    border-color: var(--digital-flow);
+    color: var(--digital-flow);
+    background: #eff6ff;
+}
+
+.id-brochure-btn.primary {
+    background: var(--digital-flow);
+    border-color: var(--digital-flow);
+    color: #ffffff;
+}
+
+.id-brochure-btn.primary:hover {
+    background: var(--primary-blue);
+    color: #ffffff;
+}
+
+.id-poster-preview-wrap {
+    max-height: 540px;
+}
+
+.id-poster-preview-wrap img {
+    max-height: 540px;
+}
+
+.id-pdf-preview-box {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--hairline-slate);
+    background: #f8fafc;
+    padding: 1rem;
+}
+
+.id-pdf-embed-frame {
+    width: 100%;
+    height: 460px;
+    border: 1px solid var(--hairline-slate);
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.id-archived-pill {
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    border: 1px solid #cbd5e1;
+}
+
+/* Project / Work Details Section */
+.id-project-card {
+    border-left: 4px solid var(--digital-flow);
+}
+
+.id-project-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--crucible-core);
+    margin: 0 0 0.65rem 0;
+}
+
+.id-project-sublabel {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--steel-slate);
+    margin: 1rem 0 0.45rem;
+}
+
+.id-project-tech-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.id-project-tech-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.75rem;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(11, 114, 206, 0.08);
+    color: var(--digital-flow);
+    border: 1px solid rgba(11, 114, 206, 0.18);
+}
+
+.id-project-outcome-box {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    color: var(--slate-text);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+.id-project-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.6rem 1.1rem;
+    border-radius: 9px;
+    background: var(--digital-flow);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.id-project-link-btn:hover {
+    background: var(--primary-blue);
+    transform: translateY(-1px);
+}
+
+/* Internship Gallery Grid */
+.id-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 1rem;
+}
+
+.id-gallery-card {
+    border: 1px solid var(--hairline-slate);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.id-gallery-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 44, 73, 0.09);
+    border-color: var(--digital-flow);
+}
+
+.id-gallery-thumb {
+    width: 100%;
+    height: 165px;
+    overflow: hidden;
+    background: #0f172a;
+    position: relative;
+}
+
+.id-gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.28s ease;
+}
+
+.id-gallery-card:hover .id-gallery-thumb img {
+    transform: scale(1.04);
+}
+
+.id-gallery-meta {
+    padding: 0.7rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.id-gallery-cat {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--digital-flow);
+}
+
+.id-gallery-caption {
+    font-size: 0.82rem;
+    color: var(--slate-text);
+    line-height: 1.35;
+}
+
+/* Lightbox Prev/Next & Caption */
+.id-lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    font-size: 1.15rem;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 1000000;
+    transition: all 0.2s ease;
+}
+
+.id-lightbox-nav:hover {
+    background: var(--digital-flow);
+    border-color: var(--digital-flow);
+}
+
+.id-lightbox-nav.visible {
+    display: flex;
+}
+
+.id-lightbox-prev {
+    left: 1.5rem;
+}
+
+.id-lightbox-next {
+    right: 1.5rem;
+}
+
+.id-lightbox-caption-bar {
+    margin-top: 0.85rem;
+    text-align: center;
+    color: #e2e8f0;
+    font-size: 0.9rem;
+    max-width: 720px;
+}
+
+.id-poster-modal-content {
+    flex-direction: column;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1024px) {
     .internships-grid {
@@ -1076,12 +1558,27 @@
 
     .id-header-card {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: stretch;
         padding: 1.5rem;
+    }
+
+    .id-header-left-group {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .id-hist-header-photo {
+        flex: none;
+        width: 100%;
+        max-width: 100%;
     }
 
     .id-title-lg {
         font-size: 1.6rem;
+    }
+
+    .id-pdf-embed-frame {
+        height: 340px;
     }
 }
 
@@ -1100,5 +1597,9 @@
 
     .id-card {
         padding: 1.25rem;
+    }
+
+    .id-gallery-grid {
+        grid-template-columns: 1fr;
     }
 }

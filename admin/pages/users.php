@@ -52,34 +52,42 @@ require_once '../includes/layout_header.php';
                 
                 <div class="form-group" style="margin-bottom: 1.25rem;">
                     <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">Username <span style="color: red;">*</span></label>
-                    <input type="text" id="username" name="username" required minlength="3" placeholder="Enter username (min 3 chars)" style="width: 100%; padding: 0.75rem 0.85rem; border: 1px solid var(--border); border-radius: 8px; box-sizing: border-box; font-family: inherit;">
-                    <small style="color: #64748b; font-size: 0.78rem;">Alphanumeric characters only, min 3 letters</small>
+                    <input type="text" id="username" name="username" required minlength="3" pattern="[A-Za-z0-9_]{3,50}" placeholder="Enter username (min 3 chars)" style="width: 100%; padding: 0.75rem 0.85rem; border: 1px solid var(--border); border-radius: 8px; box-sizing: border-box; font-family: inherit;">
+                    <small style="color: #64748b; font-size: 0.78rem;">Letters, numbers, or underscores only (min 3 chars)</small>
+                    <div id="usernameValidationError" style="display: none; color: #ef4444; font-size: 0.78rem; font-weight: 600; margin-top: 0.3rem;"></div>
                 </div>
                 
                 <div class="form-group" style="margin-bottom: 1.25rem;">
                     <label style="display: block; margin-bottom: 0.4rem; font-weight: 600;">Password <span id="passwordReq" style="color: red;">*</span></label>
                     <div style="position: relative;">
-                        <input type="password" id="password" name="password" minlength="8" placeholder="Enter password (min 8 chars)" style="width: 100%; padding: 0.75rem 2.5rem 0.75rem 0.85rem; border: 1px solid var(--border); border-radius: 8px; box-sizing: border-box; font-family: inherit;">
+                        <input type="password" id="password" name="password" minlength="8" placeholder="Enter strong password (min 8 chars)" style="width: 100%; padding: 0.75rem 2.5rem 0.75rem 0.85rem; border: 1px solid var(--border); border-radius: 8px; box-sizing: border-box; font-family: inherit;">
                         <button type="button" id="toggleUserPassword" style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: #64748b; cursor: pointer; padding: 0;">
                             <i class="fa-solid fa-eye" id="toggleUserPasswordIcon"></i>
                         </button>
                     </div>
                     
-                    <!-- Password Strength Meter -->
-                    <div id="userPasswordStrengthContainer" style="margin-top: 0.5rem; display: none;">
-                        <div style="display: flex; gap: 4px; height: 4px; border-radius: 2px; overflow: hidden; background: rgba(0,0,0,0.1); margin-bottom: 0.35rem;">
+                    <!-- Password Strength Meter & Rules (Create & Password Change) -->
+                    <div id="userPasswordStrengthContainer" style="margin-top: 0.55rem; display: none;">
+                        <div style="display: flex; gap: 4px; height: 5px; border-radius: 3px; overflow: hidden; background: rgba(0,0,0,0.1); margin-bottom: 0.4rem;">
                             <div id="strBar1" style="flex: 1; background: #e2e8f0; transition: all 0.25s ease;"></div>
                             <div id="strBar2" style="flex: 1; background: #e2e8f0; transition: all 0.25s ease;"></div>
                             <div id="strBar3" style="flex: 1; background: #e2e8f0; transition: all 0.25s ease;"></div>
                             <div id="strBar4" style="flex: 1; background: #e2e8f0; transition: all 0.25s ease;"></div>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <span id="userPasswordStrengthLabel" style="font-size: 0.75rem; font-weight: 600; color: #64748b;">Strength: Too Short</span>
-                            <span style="font-size: 0.72rem; color: #64748b;">Min 8 chars, mix letters &amp; numbers</span>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                            <span id="userPasswordStrengthLabel" style="font-size: 0.76rem; font-weight: 700; color: #64748b;">Strength: Too Short</span>
+                            <span style="font-size: 0.72rem; color: #64748b;">Strong password required</span>
+                        </div>
+                        <div id="passwordRulesList" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 0.5rem; font-size: 0.73rem; color: #64748b;">
+                            <span id="ruleLen"><i class="fa-regular fa-circle"></i> 8+ characters</span>
+                            <span id="ruleCase"><i class="fa-regular fa-circle"></i> Upper &amp; lowercase</span>
+                            <span id="ruleNum"><i class="fa-regular fa-circle"></i> At least 1 number</span>
+                            <span id="ruleSpec"><i class="fa-regular fa-circle"></i> 1 special symbol</span>
                         </div>
                     </div>
+                    <div id="passwordValidationError" style="display: none; color: #ef4444; font-size: 0.78rem; font-weight: 600; margin-top: 0.3rem;"></div>
                     
-                    <small id="passwordHint" style="color: #64748b; display: none; margin-top: 0.25rem;">Leave blank to keep current password</small>
+                    <small id="passwordHint" style="color: #64748b; display: none; margin-top: 0.25rem;">Leave blank to keep current password (or enter a strong new password to change it)</small>
                 </div>
                 
                 <div class="form-group" style="margin-bottom: 1.5rem;">
@@ -134,41 +142,81 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Password strength evaluator
+    function getPasswordChecks(val) {
+        return {
+            len: val.length >= 8,
+            bothCase: /[A-Z]/.test(val) && /[a-z]/.test(val),
+            num: /\d/.test(val),
+            spec: /[^A-Za-z0-9]/.test(val)
+        };
+    }
+
     function evaluatePasswordStrength(val) {
         if (!val) return 0;
+        const c = getPasswordChecks(val);
         let score = 0;
-        if (val.length >= 8) score++;
-        if (val.length >= 12) score++;
-        if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
-        if (/\d/.test(val)) score++;
-        if (/[^A-Za-z0-9]/.test(val)) score++;
-        return Math.min(4, Math.max(1, score));
+        if (c.len) score++;
+        if (c.bothCase) score++;
+        if (c.num) score++;
+        if (c.spec) score++;
+        return score;
+    }
+
+    function isStrongPassword(val) {
+        const c = getPasswordChecks(val);
+        return c.len && c.bothCase && c.num && c.spec;
+    }
+
+    function updateRuleBadge(el, passed, text) {
+        if (!el) return;
+        el.style.color = passed ? '#10b981' : '#94a3b8';
+        el.innerHTML = `<i class="fa-solid ${passed ? 'fa-circle-check' : 'fa-circle-dot'}"></i> ${text}`;
+    }
+
+    const usernameErrorEl = document.getElementById('usernameValidationError');
+    const passwordErrorEl = document.getElementById('passwordValidationError');
+
+    if (usernameInput) {
+        usernameInput.addEventListener('input', () => {
+            if (usernameErrorEl) usernameErrorEl.style.display = 'none';
+            usernameInput.style.borderColor = '';
+        });
     }
 
     if (passwordInput) {
         passwordInput.addEventListener('input', () => {
             const val = passwordInput.value;
+            if (passwordErrorEl) passwordErrorEl.style.display = 'none';
+            passwordInput.style.borderColor = '';
+
             if (!val) {
                 strengthContainer.style.display = 'none';
                 return;
             }
             strengthContainer.style.display = 'block';
+            const checks = getPasswordChecks(val);
             const score = evaluatePasswordStrength(val);
 
-            // Colors: 1 = Red, 2 = Orange, 3 = Blue, 4 = Green
+            updateRuleBadge(document.getElementById('ruleLen'), checks.len, '8+ characters');
+            updateRuleBadge(document.getElementById('ruleCase'), checks.bothCase, 'Upper &amp; lowercase');
+            updateRuleBadge(document.getElementById('ruleNum'), checks.num, 'At least 1 number');
+            updateRuleBadge(document.getElementById('ruleSpec'), checks.spec, '1 special symbol');
+
+            // Colors: 0-1 = Red, 2 = Orange, 3 = Blue, 4 = Green
             const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'];
-            const labels = ['Weak (too short or simple)', 'Fair', 'Good', 'Strong'];
+            const labels = ['Weak', 'Fair', 'Good (almost strong)', 'Strong'];
+            const idxScore = Math.max(1, score);
 
             strBars.forEach((bar, idx) => {
-                if (idx < score) {
-                    bar.style.background = colors[score - 1];
+                if (idx < idxScore) {
+                    bar.style.background = colors[idxScore - 1];
                 } else {
                     bar.style.background = document.body.classList.contains('dark-mode') ? '#334155' : '#e2e8f0';
                 }
             });
 
-            strengthLabel.textContent = `Strength: ${labels[score - 1]}`;
-            strengthLabel.style.color = colors[score - 1];
+            strengthLabel.textContent = `Strength: ${labels[idxScore - 1]}`;
+            strengthLabel.style.color = colors[idxScore - 1];
         });
     }
 
@@ -214,6 +262,10 @@ document.addEventListener('DOMContentLoaded', () => {
         passwordInput.required = true;
         passwordHint.style.display = 'none';
         strengthContainer.style.display = 'none';
+        if (usernameErrorEl) usernameErrorEl.style.display = 'none';
+        if (passwordErrorEl) passwordErrorEl.style.display = 'none';
+        usernameInput.style.borderColor = '';
+        passwordInput.style.borderColor = '';
         modal.style.display = 'flex';
     });
 
@@ -238,29 +290,43 @@ document.addEventListener('DOMContentLoaded', () => {
         passwordInput.required = false;
         passwordHint.style.display = 'block';
         strengthContainer.style.display = 'none';
+        if (usernameErrorEl) usernameErrorEl.style.display = 'none';
+        if (passwordErrorEl) passwordErrorEl.style.display = 'none';
+        usernameInput.style.borderColor = '';
+        passwordInput.style.borderColor = '';
         modal.style.display = 'flex';
     };
 
     // Delete User
     window.deleteUser = function(id, username) {
-        if (confirm(`Are you sure you want to delete user "${username}"?`)) {
-            const formData = new FormData();
-            formData.append('action', 'delete');
-            formData.append('id', id);
-            
-            fetch('../api/users.php', {
-                method: 'POST',
-                body: formData
-            })
-            .then(res => res.json())
-            .then(data => {
+        window.rlabzConfirmDelete({
+            title: 'Delete Admin User',
+            recordName: username,
+            message: 'Are you sure you want to delete this admin user account?',
+            permanent: true,
+            onConfirm: async function() {
+                const formData = new FormData();
+                formData.append('action', 'delete');
+                formData.append('id', id);
+
+                const res = await fetch('../api/users.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                document.getElementById('rlabzConfirmDeleteModal').classList.remove('active');
                 if (data.success) {
+                    if (typeof showAdminToast === 'function') {
+                        showAdminToast('success', 'Deleted', `User "${username}" deleted successfully.`);
+                    }
                     loadUsers();
                 } else {
-                    alert(data.message);
+                    if (typeof showAdminToast === 'function') {
+                        showAdminToast('error', 'Error', data.message || 'Failed to delete user.');
+                    }
                 }
-            });
-        }
+            }
+        });
     };
 
     // Form Submit
@@ -269,20 +335,37 @@ document.addEventListener('DOMContentLoaded', () => {
         const usernameVal = usernameInput.value.trim();
         const passwordVal = passwordInput.value;
 
-        if (usernameVal.length < 3) {
-            alert('Username must be at least 3 characters long.');
+        if (usernameErrorEl) usernameErrorEl.style.display = 'none';
+        if (passwordErrorEl) passwordErrorEl.style.display = 'none';
+
+        if (!/^[A-Za-z0-9_]{3,50}$/.test(usernameVal)) {
+            if (usernameErrorEl) {
+                usernameErrorEl.textContent = 'Username must be 3–50 characters (letters, numbers, or underscores only).';
+                usernameErrorEl.style.display = 'block';
+            }
+            usernameInput.style.borderColor = '#ef4444';
             usernameInput.focus();
             return;
         }
 
-        if (!isEditing && passwordVal.length < 8) {
-            alert('Password must be at least 8 characters long for new users.');
+        if (!isEditing && !isStrongPassword(passwordVal)) {
+            if (passwordErrorEl) {
+                passwordErrorEl.textContent = 'Please enter a strong password (8+ chars with uppercase, lowercase, number, and special character).';
+                passwordErrorEl.style.display = 'block';
+            }
+            strengthContainer.style.display = 'block';
+            passwordInput.style.borderColor = '#ef4444';
             passwordInput.focus();
             return;
         }
 
-        if (isEditing && passwordVal && passwordVal.length < 8) {
-            alert('New password must be at least 8 characters long.');
+        if (isEditing && passwordVal && !isStrongPassword(passwordVal)) {
+            if (passwordErrorEl) {
+                passwordErrorEl.textContent = 'New password must be strong (8+ chars with uppercase, lowercase, number, and special character).';
+                passwordErrorEl.style.display = 'block';
+            }
+            strengthContainer.style.display = 'block';
+            passwordInput.style.borderColor = '#ef4444';
             passwordInput.focus();
             return;
         }

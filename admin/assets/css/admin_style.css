@@ -472,14 +472,114 @@ a { text-decoration: none; color: inherit; }
 .btn-remove {
     background: rgba(251,113,133,0.12);
     color: var(--accent-rose);
-    border: 1px solid rgba(251,113,133,0.2);
+    border: 1px solid rgba(251,113,133,0.25);
     padding: 0; border-radius: var(--radius-sm);
     cursor: pointer; transition: all 0.2s;
     width: 34px; height: 34px;
     display: flex; align-items: center; justify-content: center;
+    gap: 0.45rem;
     font-size: 0.8rem;
 }
 .btn-remove:hover { background: rgba(251,113,133,0.25); }
+
+/* Unified File Upload & Remove Media Controls (Light + Dark) */
+.form-group input[type="file"],
+input[type="file"] {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.42rem 0.65rem;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.form-group input[type="file"]:hover,
+input[type="file"]:hover {
+    border-color: var(--accent-blue);
+}
+
+input[type="file"]::file-selector-button,
+input[type="file"]::-webkit-file-upload-button {
+    background: #0b5394;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.42rem 0.9rem;
+    margin-right: 0.75rem;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+input[type="file"]::file-selector-button:hover,
+input[type="file"]::-webkit-file-upload-button:hover {
+    background: #084073;
+}
+
+.btn-remove-media {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.48rem 0.85rem;
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.08);
+    color: #dc2626;
+    border: 1px solid rgba(239, 68, 68, 0.28);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.btn-remove-media:hover {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+}
+
+.remove-media-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.42rem 0.85rem;
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.07);
+    color: #dc2626;
+    border: 1px solid rgba(239, 68, 68, 0.26);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s ease;
+}
+
+.remove-media-pill:hover {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.45);
+}
+
+.remove-media-pill input[type="checkbox"] {
+    width: 15px !important;
+    height: 15px !important;
+    margin: 0 !important;
+    accent-color: #dc2626;
+    cursor: pointer;
+}
+
+.remove-media-pill:has(input:checked) {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+}
 
 /* ---------- Action Buttons ---------- */
 .btn-action {
@@ -1701,7 +1801,47 @@ body.dark-mode input[type="file"],
     border: 1px solid #334155 !important;
     color: #94a3b8 !important;
     border-radius: var(--radius-sm);
-    padding: 0.45rem;
+    padding: 0.42rem 0.65rem;
+}
+
+body.dark-mode input[type="file"]::file-selector-button,
+[data-theme="dark"] input[type="file"]::file-selector-button,
+body.dark-mode input[type="file"]::-webkit-file-upload-button,
+[data-theme="dark"] input[type="file"]::-webkit-file-upload-button {
+    background: #0b72ce !important;
+    color: #ffffff !important;
+}
+
+body.dark-mode input[type="file"]::file-selector-button:hover,
+[data-theme="dark"] input[type="file"]::file-selector-button:hover,
+body.dark-mode input[type="file"]::-webkit-file-upload-button:hover,
+[data-theme="dark"] input[type="file"]::-webkit-file-upload-button:hover {
+    background: #0284c7 !important;
+}
+
+body.dark-mode .btn-remove-media,
+[data-theme="dark"] .btn-remove-media,
+body.dark-mode .remove-media-pill,
+[data-theme="dark"] .remove-media-pill {
+    background: rgba(239, 68, 68, 0.14) !important;
+    color: #f87171 !important;
+    border-color: rgba(248, 113, 113, 0.35) !important;
+}
+
+body.dark-mode .btn-remove-media:hover,
+[data-theme="dark"] .btn-remove-media:hover,
+body.dark-mode .remove-media-pill:hover,
+[data-theme="dark"] .remove-media-pill:hover {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border-color: #dc2626 !important;
+}
+
+body.dark-mode .remove-media-pill:has(input:checked),
+[data-theme="dark"] .remove-media-pill:has(input:checked) {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border-color: #dc2626 !important;
 }
 
 body.dark-mode .btn-remove,
@@ -2208,4 +2348,450 @@ body.dark-mode .theme-switch-toggle,
 [data-theme="dark"] .theme-switch-toggle {
     border-color: rgba(255, 255, 255, 0.15) !important;
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* ===================================================
+   Dark Theme Scrollbar Styling
+   =================================================== */
+html[data-theme="dark"],
+html.dark-mode,
+body.dark-mode,
+body.dark-mode *,
+[data-theme="dark"] * {
+    scrollbar-width: thin;
+    scrollbar-color: #334155 #0b1120;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar,
+html.dark-mode::-webkit-scrollbar,
+body.dark-mode::-webkit-scrollbar,
+body.dark-mode *::-webkit-scrollbar,
+[data-theme="dark"] *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-track,
+html.dark-mode::-webkit-scrollbar-track,
+body.dark-mode::-webkit-scrollbar-track,
+body.dark-mode *::-webkit-scrollbar-track,
+[data-theme="dark"] *::-webkit-scrollbar-track {
+    background: #0b1120;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-thumb,
+html.dark-mode::-webkit-scrollbar-thumb,
+body.dark-mode::-webkit-scrollbar-thumb,
+body.dark-mode *::-webkit-scrollbar-thumb,
+[data-theme="dark"] *::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 9999px;
+    border: 2px solid #0b1120;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-thumb:hover,
+html.dark-mode::-webkit-scrollbar-thumb:hover,
+body.dark-mode::-webkit-scrollbar-thumb:hover,
+body.dark-mode *::-webkit-scrollbar-thumb:hover,
+[data-theme="dark"] *::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-corner,
+body.dark-mode::-webkit-scrollbar-corner,
+body.dark-mode *::-webkit-scrollbar-corner,
+[data-theme="dark"] *::-webkit-scrollbar-corner {
+    background: #0b1120;
+}
+
+/* ===================================================
+   Light / White Theme Scrollbar Matching Sidebar (#0b5394)
+   =================================================== */
+html:not([data-theme="dark"]),
+html:not(.dark-mode) body:not(.dark-mode),
+html:not([data-theme="dark"]) body:not(.dark-mode) * {
+    scrollbar-width: thin;
+    scrollbar-color: #0b5394 #e2e8f0;
+}
+
+html:not([data-theme="dark"])::-webkit-scrollbar,
+html:not([data-theme="dark"]) body:not(.dark-mode)::-webkit-scrollbar,
+html:not([data-theme="dark"]) body:not(.dark-mode) *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+html:not([data-theme="dark"])::-webkit-scrollbar-track,
+html:not([data-theme="dark"]) body:not(.dark-mode)::-webkit-scrollbar-track,
+html:not([data-theme="dark"]) body:not(.dark-mode) *::-webkit-scrollbar-track {
+    background: #e2e8f0;
+}
+
+html:not([data-theme="dark"])::-webkit-scrollbar-thumb,
+html:not([data-theme="dark"]) body:not(.dark-mode)::-webkit-scrollbar-thumb,
+html:not([data-theme="dark"]) body:not(.dark-mode) *::-webkit-scrollbar-thumb {
+    background: #0b5394;
+    border-radius: 9999px;
+    border: 2px solid #e2e8f0;
+}
+
+html:not([data-theme="dark"])::-webkit-scrollbar-thumb:hover,
+html:not([data-theme="dark"]) body:not(.dark-mode)::-webkit-scrollbar-thumb:hover,
+html:not([data-theme="dark"]) body:not(.dark-mode) *::-webkit-scrollbar-thumb:hover {
+    background: #084073;
+}
+
+/* Sidebar internal scrollbar in light mode matches sidebar surface */
+html:not([data-theme="dark"]) .admin-sidebar {
+    scrollbar-color: rgba(255, 255, 255, 0.35) #0b5394 !important;
+}
+html:not([data-theme="dark"]) .admin-sidebar::-webkit-scrollbar-track {
+    background: #0b5394 !important;
+}
+html:not([data-theme="dark"]) .admin-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3) !important;
+    border: 2px solid #0b5394 !important;
+}
+html:not([data-theme="dark"]) .admin-sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* ===================================================
+   Dark Mode Native Date/Time Calendar Picker Icon Fix
+   =================================================== */
+html[data-theme="dark"],
+body.dark-mode {
+    color-scheme: dark;
+}
+
+body.dark-mode input[type="date"],
+body.dark-mode input[type="datetime-local"],
+body.dark-mode input[type="time"],
+[data-theme="dark"] input[type="date"],
+[data-theme="dark"] input[type="datetime-local"],
+[data-theme="dark"] input[type="time"] {
+    color-scheme: dark;
+}
+
+body.dark-mode input[type="date"]::-webkit-calendar-picker-indicator,
+body.dark-mode input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+body.dark-mode input[type="time"]::-webkit-calendar-picker-indicator,
+[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="dark"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) brightness(1.6) !important;
+    opacity: 0.9 !important;
+    cursor: pointer;
+}
+
+/* ===================================================
+   Global Custom Delete Confirmation Modal
+   =================================================== */
+.rlabz-confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.rlabz-confirm-backdrop.active {
+    display: flex;
+}
+
+.rlabz-confirm-dialog {
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    animation: rlabzModalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes rlabzModalPop {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.rlabz-confirm-header {
+    padding: 1.25rem 1.5rem 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.rlabz-confirm-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.rlabz-confirm-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+}
+
+.rlabz-confirm-body {
+    padding: 0.5rem 1.5rem 1.25rem;
+    color: #475569;
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+
+.rlabz-confirm-record {
+    display: block;
+    margin: 0.6rem 0;
+    padding: 0.6rem 0.85rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    color: #0f172a;
+    font-weight: 700;
+    word-break: break-word;
+}
+
+.rlabz-confirm-warning-note {
+    font-size: 0.82rem;
+    color: #dc2626;
+    font-weight: 600;
+    margin-top: 0.35rem;
+}
+
+.rlabz-confirm-footer {
+    padding: 1rem 1.5rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.rlabz-confirm-btn-cancel {
+    padding: 0.55rem 1.1rem;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.rlabz-confirm-btn-cancel:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.rlabz-confirm-btn-delete {
+    padding: 0.55rem 1.2rem;
+    border-radius: 8px;
+    border: none;
+    background: #ef4444;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: all 0.2s ease;
+}
+
+.rlabz-confirm-btn-delete:hover:not(:disabled) {
+    background: #dc2626;
+}
+
+.rlabz-confirm-btn-delete:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+body.dark-mode .rlabz-confirm-dialog,
+[data-theme="dark"] .rlabz-confirm-dialog {
+    background: #1e293b;
+    border-color: #334155;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+}
+
+body.dark-mode .rlabz-confirm-title,
+[data-theme="dark"] .rlabz-confirm-title {
+    color: #f8fafc;
+}
+
+body.dark-mode .rlabz-confirm-body,
+[data-theme="dark"] .rlabz-confirm-body {
+    color: #cbd5e1;
+}
+
+body.dark-mode .rlabz-confirm-record,
+[data-theme="dark"] .rlabz-confirm-record {
+    background: #0f172a;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+body.dark-mode .rlabz-confirm-warning-note,
+[data-theme="dark"] .rlabz-confirm-warning-note {
+    color: #f87171;
+}
+
+body.dark-mode .rlabz-confirm-footer,
+[data-theme="dark"] .rlabz-confirm-footer {
+    background: #0f172a;
+    border-top-color: #334155;
+}
+
+body.dark-mode .rlabz-confirm-btn-cancel,
+[data-theme="dark"] .rlabz-confirm-btn-cancel {
+    background: #1e293b;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+body.dark-mode .rlabz-confirm-btn-cancel:hover,
+[data-theme="dark"] .rlabz-confirm-btn-cancel:hover {
+    background: #334155;
+    color: #ffffff;
+}
+
+/* ===================================================
+   Admin Visibility Toggles & Gallery Grid
+   =================================================== */
+.visibility-toggle-card {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #f8fafc;
+    transition: border-color 0.2s ease;
+}
+
+.visibility-toggle-card:hover {
+    border-color: var(--accent-blue);
+}
+
+body.dark-mode .visibility-toggle-card,
+[data-theme="dark"] .visibility-toggle-card {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+}
+
+.admin-switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+}
+
+.admin-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.admin-switch-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background-color: #cbd5e1;
+    transition: 0.25s;
+    border-radius: 9999px;
+}
+
+.admin-switch-slider::before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #ffffff;
+    transition: 0.25s;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.admin-switch input:checked + .admin-switch-slider {
+    background-color: #10b981;
+}
+
+.admin-switch input:checked + .admin-switch-slider::before {
+    transform: translateX(20px);
+}
+
+body.dark-mode .admin-switch-slider,
+[data-theme="dark"] .admin-switch-slider {
+    background-color: #334155;
+}
+
+.admin-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 0.85rem;
+}
+
+.admin-gallery-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+}
+
+body.dark-mode .admin-gallery-item,
+[data-theme="dark"] .admin-gallery-item {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+}
+
+.admin-gallery-thumb {
+    width: 100%;
+    height: 145px;
+    background: #f1f5f9;
+    overflow: hidden;
+    position: relative;
+}
+
+body.dark-mode .admin-gallery-thumb,
+[data-theme="dark"] .admin-gallery-thumb {
+    background: #1e293b;
+}
+
+.admin-gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.admin-gallery-body {
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
 }

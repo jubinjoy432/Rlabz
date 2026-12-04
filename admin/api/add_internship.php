@@ -9,80 +9,67 @@ if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== tru
 }
 
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/internship_validation.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header("Location: ../pages/manage_internships.php");
     exit;
 }
 
-// 1. Collect and trim input fields
-$company_name = trim($_POST['company_name'] ?? '');
-$company_website = trim($_POST['company_website'] ?? '');
-$company_location = trim($_POST['company_location'] ?? '');
-
-$internship_title = trim($_POST['internship_title'] ?? '');
-$category = trim($_POST['category'] ?? '');
-if ($category === 'Other' && !empty(trim($_POST['category_custom'] ?? ''))) {
-    $category = trim($_POST['category_custom']);
-}
-
-$short_description = trim($_POST['short_description'] ?? '');
-$description = trim($_POST['description'] ?? '');
-$responsibilities = trim($_POST['responsibilities'] ?? '');
-$requirements = trim($_POST['requirements'] ?? '');
-$eligibility = trim($_POST['eligibility'] ?? '');
-
-$duration = trim($_POST['duration'] ?? '');
-$work_mode = trim($_POST['work_mode'] ?? 'Remote');
-$location = trim($_POST['location'] ?? '');
-$stipend_type = trim($_POST['stipend_type'] ?? 'Paid');
-$stipend_amount = trim($_POST['stipend_amount'] ?? '');
-$openings = !empty($_POST['openings']) ? (int)$_POST['openings'] : null;
-$start_date = !empty($_POST['start_date']) ? $_POST['start_date'] : null;
-$application_deadline = trim($_POST['application_deadline'] ?? '');
-
-$application_email = trim($_POST['application_email'] ?? '');
-$application_url = trim($_POST['application_url'] ?? '');
-$contact_person = trim($_POST['contact_person'] ?? '');
-$contact_phone = trim($_POST['contact_phone'] ?? '');
-$application_instructions = trim($_POST['application_instructions'] ?? '');
-
-$status = trim($_POST['status'] ?? 'Draft');
-$valid_statuses = ['Draft', 'Published', 'Closed'];
-if (!in_array($status, $valid_statuses)) {
-    $status = 'Draft';
-}
-
-// 2. Validate Required Fields
-$errors = [];
-if (empty($company_name)) $errors[] = "Company Name is required.";
-if (empty($internship_title)) $errors[] = "Internship Title is required.";
-if (empty($category)) $errors[] = "Category / Domain is required.";
-if (empty($description)) $errors[] = "Full Description is required.";
-if (empty($application_deadline)) $errors[] = "Application Deadline is required.";
-
-if (empty($short_description) && !empty($description)) {
-    $short_description = substr(strip_tags($description), 0, 200) . '...';
-}
-
-// Validate email format if provided
-if (!empty($application_email) && !filter_var($application_email, FILTER_VALIDATE_EMAIL)) {
-    $errors[] = "Please provide a valid application email address.";
-}
-
-if (!empty($errors)) {
-    header("Location: ../pages/add_internship.php?error=" . urlencode(implode(' ', $errors)));
+// 1. Collect & Validate Input Fields
+$parsed = parse_and_validate_internship_input($_POST, false, 'Draft');
+if (!empty($parsed['errors'])) {
+    header("Location: ../pages/add_internship.php?error=" . urlencode(implode(' ', $parsed['errors'])));
     exit;
 }
 
-// 3. File Upload Handling (Uploads/internships)
+$d = $parsed['data'];
+$company_name = $d['company_name'];
+$company_website = $d['company_website'];
+$company_location = $d['company_location'];
+$internship_title = $d['internship_title'];
+$category = $d['category'];
+$short_description = $d['short_description'];
+$description = $d['description'];
+$responsibilities = $d['responsibilities'];
+$requirements = $d['requirements'];
+$eligibility = $d['eligibility'];
+$duration = $d['duration'];
+$work_mode = $d['work_mode'];
+$location = $d['location'];
+$stipend_type = $d['stipend_type'];
+$stipend_amount = $d['stipend_amount'];
+$openings = $d['openings'];
+$start_date = $d['start_date'];
+$application_deadline = $d['application_deadline'];
+$application_email = $d['application_email'];
+$application_url = $d['application_url'];
+$contact_person = $d['contact_person'];
+$contact_phone = $d['contact_phone'];
+$application_instructions = $d['application_instructions'];
+$project_title = $d['project_title'];
+$project_description = $d['project_description'];
+$project_technologies = $d['project_technologies'];
+$project_outcomes = $d['project_outcomes'];
+$project_url = $d['project_url'];
+$is_public = $d['is_public'];
+$show_in_past = $d['show_in_past'];
+$status = $d['status'];
+$scheduled_at = $d['scheduled_at'];
+
+// 3. File Upload / URL Handling (Uploads/internships)
 $uploadDir = __DIR__ . '/../../uploads/internships/';
 if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0755, true);
 }
+$galleryDir = $uploadDir . 'gallery/';
+if (!is_dir($galleryDir)) {
+    mkdir($galleryDir, 0755, true);
+}
 $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+$posterAllowedExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf'];
 
-// Handle Company Logo
+// Handle Company Logo (Uploaded File takes priority, fallback to URL)
 $company_logo = '';
 if (isset($_FILES['company_logo']) && $_FILES['company_logo']['error'] === UPLOAD_ERR_OK) {
     $ext = strtolower(pathinfo($_FILES['company_logo']['name'], PATHINFO_EXTENSION));
@@ -98,26 +85,28 @@ if (isset($_FILES['company_logo']) && $_FILES['company_logo']['error'] === UPLOA
     if (move_uploaded_file($_FILES['company_logo']['tmp_name'], $uploadDir . $logoFilename)) {
         $company_logo = 'uploads/internships/' . $logoFilename;
     }
-} elseif (!empty(trim($_POST['company_logo_url'] ?? ''))) {
-    $company_logo = trim($_POST['company_logo_url']);
+} elseif (!empty($d['company_logo_url'])) {
+    $company_logo = $d['company_logo_url'];
 }
 
-// Handle Poster
+// Handle Poster / Brochure (Image or PDF; Uploaded File takes priority, fallback to URL)
 $poster_path = '';
 if (isset($_FILES['poster']) && $_FILES['poster']['error'] === UPLOAD_ERR_OK) {
     $ext = strtolower(pathinfo($_FILES['poster']['name'], PATHINFO_EXTENSION));
-    if (!in_array($ext, $allowedExts)) {
-        header("Location: ../pages/add_internship.php?error=" . urlencode("Invalid poster format. Allowed: JPG, PNG, WEBP, GIF."));
+    if (!in_array($ext, $posterAllowedExts)) {
+        header("Location: ../pages/add_internship.php?error=" . urlencode("Invalid brochure/poster format. Allowed: JPG, PNG, WEBP, GIF, PDF."));
         exit;
     }
     if ($_FILES['poster']['size'] > 10 * 1024 * 1024) {
-        header("Location: ../pages/add_internship.php?error=" . urlencode("Poster file size exceeds 10MB limit."));
+        header("Location: ../pages/add_internship.php?error=" . urlencode("Brochure/poster file size exceeds 10MB limit."));
         exit;
     }
     $posterFilename = 'poster_' . uniqid() . '.' . $ext;
     if (move_uploaded_file($_FILES['poster']['tmp_name'], $uploadDir . $posterFilename)) {
         $poster_path = 'uploads/internships/' . $posterFilename;
     }
+} elseif (!empty($d['poster_url'])) {
+    $poster_path = $d['poster_url'];
 }
 
 $published_at = ($status === 'Published') ? date('Y-m-d H:i:s') : null;
@@ -131,7 +120,9 @@ try {
         work_mode, location, stipend_type, stipend_amount,
         openings, start_date, application_deadline, application_email,
         application_url, application_instructions, contact_person, contact_phone,
-        poster_path, status, published_at
+        poster_path, project_title, project_description, project_technologies,
+        project_outcomes, project_url, status, is_public, show_in_past,
+        scheduled_at, published_at
     ) VALUES (
         :company_name, :company_logo, :company_website, :company_location,
         :internship_title, :category, :short_description, :description,
@@ -139,7 +130,9 @@ try {
         :work_mode, :location, :stipend_type, :stipend_amount,
         :openings, :start_date, :application_deadline, :application_email,
         :application_url, :application_instructions, :contact_person, :contact_phone,
-        :poster_path, :status, :published_at
+        :poster_path, :project_title, :project_description, :project_technologies,
+        :project_outcomes, :project_url, :status, :is_public, :show_in_past,
+        :scheduled_at, :published_at
     )";
 
     $stmt = $pdo->prepare($sql);
@@ -169,11 +162,27 @@ try {
         ':contact_person' => $contact_person,
         ':contact_phone' => $contact_phone,
         ':poster_path' => $poster_path,
+        ':project_title' => $project_title !== '' ? $project_title : null,
+        ':project_description' => $project_description !== '' ? $project_description : null,
+        ':project_technologies' => $project_technologies !== '' ? $project_technologies : null,
+        ':project_outcomes' => $project_outcomes !== '' ? $project_outcomes : null,
+        ':project_url' => $project_url !== '' ? $project_url : null,
         ':status' => $status,
+        ':is_public' => $is_public,
+        ':show_in_past' => $show_in_past,
+        ':scheduled_at' => $scheduled_at,
         ':published_at' => $published_at
     ]);
 
-    header("Location: ../pages/manage_internships.php?success=" . urlencode("Internship opportunity successfully added."));
+    $internshipId = (int)$pdo->lastInsertId();
+
+    // 5. Handle Optional Multi-Image Gallery Uploads & URLs
+    process_internship_gallery_inserts($pdo, $internshipId, $galleryDir, $allowedExts, 0);
+
+    $successMsg = ($status === 'Scheduled')
+        ? "Internship scheduled for publishing on " . date('M d, Y h:i A', strtotime($scheduled_at)) . "."
+        : "Internship opportunity successfully added.";
+    header("Location: ../pages/manage_internships.php?success=" . urlencode($successMsg));
     exit;
 
 } catch (PDOException $e) {

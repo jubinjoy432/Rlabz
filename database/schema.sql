@@ -153,9 +153,9 @@ CREATE TABLE IF NOT EXISTS `internship_opportunities` (
     `requirements` TEXT DEFAULT NULL,
     `eligibility` TEXT DEFAULT NULL,
     `duration` VARCHAR(100) NOT NULL,
-    `work_mode` ENUM('Remote', 'On-site', 'Hybrid') NOT NULL DEFAULT 'Remote',
+    `work_mode` VARCHAR(100) NOT NULL DEFAULT 'Remote',
     `location` VARCHAR(255) DEFAULT '',
-    `stipend_type` ENUM('Paid', 'Unpaid', 'Performance-based', 'Not disclosed') NOT NULL DEFAULT 'Paid',
+    `stipend_type` VARCHAR(100) NOT NULL DEFAULT 'Paid',
     `stipend_amount` VARCHAR(100) DEFAULT '',
     `openings` INT(11) DEFAULT NULL,
     `start_date` DATE DEFAULT NULL,
@@ -166,7 +166,15 @@ CREATE TABLE IF NOT EXISTS `internship_opportunities` (
     `contact_person` VARCHAR(150) DEFAULT '',
     `contact_phone` VARCHAR(50) DEFAULT '',
     `poster_path` VARCHAR(500) DEFAULT '',
-    `status` ENUM('Draft', 'Published', 'Closed', 'Archived') NOT NULL DEFAULT 'Draft',
+    `project_title` VARCHAR(255) DEFAULT NULL,
+    `project_description` TEXT DEFAULT NULL,
+    `project_technologies` VARCHAR(500) DEFAULT NULL,
+    `project_outcomes` TEXT DEFAULT NULL,
+    `project_url` VARCHAR(500) DEFAULT NULL,
+    `status` ENUM('Draft', 'Published', 'Scheduled', 'Closed', 'Archived') NOT NULL DEFAULT 'Draft',
+    `is_public` TINYINT(1) NOT NULL DEFAULT 1,
+    `show_in_past` TINYINT(1) NOT NULL DEFAULT 1,
+    `scheduled_at` DATETIME NULL DEFAULT NULL,
     `published_at` TIMESTAMP NULL DEFAULT NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -175,7 +183,22 @@ CREATE TABLE IF NOT EXISTS `internship_opportunities` (
     INDEX `idx_internship_status` (`status`),
     INDEX `idx_internship_deadline` (`application_deadline`),
     INDEX `idx_internship_deleted` (`deleted_at`),
-    INDEX `idx_internship_category` (`category`)
+    INDEX `idx_internship_category` (`category`),
+    INDEX `idx_internship_visibility` (`status`, `is_public`, `show_in_past`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 8.5 Table for Internship Group Photo Gallery
+CREATE TABLE IF NOT EXISTS `internship_gallery` (
+    `id` INT(11) NOT NULL AUTO_INCREMENT,
+    `internship_id` INT(11) NOT NULL,
+    `image_path` VARCHAR(500) NOT NULL,
+    `caption` VARCHAR(255) DEFAULT '',
+    `photo_category` VARCHAR(100) DEFAULT '',
+    `sort_order` INT(11) DEFAULT 0,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    INDEX `idx_ig_internship_id` (`internship_id`),
+    FOREIGN KEY (`internship_id`) REFERENCES `internship_opportunities`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- =====================================================

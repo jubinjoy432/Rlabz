@@ -6,7 +6,13 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     const loader = document.getElementById('internshipsLoader');
+    const currentSection = document.getElementById('currentOpportunitiesSection');
     const grid = document.getElementById('internshipsGrid');
+    const currentEmptyBanner = document.getElementById('currentEmptyBanner');
+    const currentCountBadge = document.getElementById('currentCountBadge');
+    const pastSection = document.getElementById('pastOpportunitiesSection');
+    const pastGrid = document.getElementById('pastInternshipsGrid');
+    const pastCountBadge = document.getElementById('pastCountBadge');
     const emptyState = document.getElementById('internshipsEmptyState');
     const countText = document.getElementById('internshipsCountText');
     const searchInput = document.getElementById('internshipSearchInput');
@@ -18,7 +24,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const filterResetBtn = document.getElementById('filterResetBtn');
     const emptyResetBtn = document.getElementById('emptyResetBtn');
 
-    let allInternships = [];
+    let currentInternships = [];
+    let pastInternships = [];
     let activeCategories = [];
 
     // Helper: Escape HTML
@@ -186,6 +193,105 @@ document.addEventListener('DOMContentLoaded', () => {
         return a;
     }
 
+    // Render Past Opportunity Card (Archive: omits application deadlines/contact links)
+    function createPastCardElement(item) {
+        const a = document.createElement('a');
+        a.className = 'internship-card past-opportunity-card';
+        a.href = `internship-details.html?id=${encodeURIComponent(item.id)}`;
+
+        const modeClass = item.work_mode ? `mode-${item.work_mode.toLowerCase().replace(/[^a-z]/g, '')}` : '';
+
+        let logoHtml = `<i class="fa-solid fa-building"></i>`;
+        if (item.company_logo) {
+            logoHtml = `<img src="${escapeHtml(item.company_logo)}" alt="${escapeHtml(item.company_name)} logo" loading="lazy" onerror="this.onerror=null;this.parentElement.innerHTML='<i class=\\'fa-solid fa-building\\'></i>';">`;
+        }
+
+        const specs = [];
+        if (item.duration) {
+            specs.push(`<div class="ic-spec-item"><i class="fa-regular fa-clock"></i> <span>${escapeHtml(item.duration)}</span></div>`);
+        }
+        const locOrMode = [item.work_mode, item.location].filter(Boolean).join(' • ');
+        if (locOrMode) {
+            specs.push(`<div class="ic-spec-item"><i class="fa-solid fa-location-dot"></i> <span>${escapeHtml(locOrMode)}</span></div>`);
+        }
+
+        const periodText = item.internship_period || (item.start_date ? formatDate(item.start_date) : '');
+        if (periodText) {
+            specs.push(`<div class="ic-spec-item"><i class="fa-regular fa-calendar"></i> <span>${escapeHtml(periodText)}</span></div>`);
+        }
+
+        const shortText = (item.short_description || item.description || '').trim();
+
+        a.innerHTML = `
+            <div class="ic-company-row">
+                <div class="ic-company-logo">
+                    ${logoHtml}
+                </div>
+                <div class="ic-company-info">
+                    <div class="ic-company-name">${escapeHtml(item.company_name)}</div>
+                    ${item.company_location ? `<div class="ic-company-location"><i class="fa-solid fa-map-pin"></i> ${escapeHtml(item.company_location)}</div>` : ''}
+                </div>
+                ${item.work_mode ? `<span class="ic-workmode-badge ${modeClass}">${escapeHtml(item.work_mode)}</span>` : ''}
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                ${item.category ? `<span class="ic-category-pill" style="margin-bottom: 0;">${escapeHtml(item.category)}</span>` : '<span></span>'}
+                <span class="ic-closed-badge">
+                    <i class="fa-solid fa-box-archive"></i> Closed
+                </span>
+            </div>
+
+            <h3 class="ic-title">${escapeHtml(item.internship_title)}</h3>
+
+            ${shortText ? `<p class="ic-desc">${escapeHtml(shortText)}</p>` : ''}
+
+            ${specs.length > 0 ? `<div class="ic-specs-row">${specs.join('')}</div>` : ''}
+
+            <div class="ic-footer">
+                <div class="ic-deadline" style="opacity: 0.85;">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>${periodText ? escapeHtml(periodText) : 'Archived'}</span>
+                </div>
+                <span class="ic-view-btn">
+                    View Details <i class="fa-solid fa-arrow-right"></i>
+                </span>
+            </div>
+        `;
+
+        return a;
+    }
+
+    function matchesFilter(item, isPastItem, q, cat, mode, stipend, deadline) {
+        if (q.length > 0) {
+            const combined = [
+                item.internship_title,
+                item.company_name,
+                item.category,
+                item.short_description,
+                item.location,
+                item.requirements
+            ].join(' ').toLowerCase();
+
+            if (!combined.includes(q)) return false;
+        }
+
+        if (cat && item.category !== cat) return false;
+        if (mode && item.work_mode !== mode) return false;
+        if (stipend && item.stipend_type !== stipend) return false;
+
+        if (deadline) {
+            if (isPastItem) return false;
+            const dl = getDeadlineInfo(item.raw_deadline || item.application_deadline, item.days_left);
+            if (deadline === 'today' && dl.daysLeft !== 0) return false;
+            if (deadline === 'urgent' && (dl.daysLeft < 0 || dl.daysLeft > 3)) return false;
+            if (deadline === 'closing_soon' && (dl.daysLeft < 0 || dl.daysLeft > 7)) return false;
+            if (deadline === 'month' && (dl.daysLeft < 0 || dl.daysLeft > 30)) return false;
+            if (deadline === 'open' && dl.daysLeft <= 7) return false;
+        }
+
+        return true;
+    }
+
     // Apply filters & search
     function filterAndRender() {
         const q = (searchInput.value || '').trim().toLowerCase();
@@ -203,61 +309,56 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        const filtered = allInternships.filter(item => {
-            // Text search
-            if (q.length > 0) {
-                const combined = [
-                    item.internship_title,
-                    item.company_name,
-                    item.category,
-                    item.short_description,
-                    item.location,
-                    item.requirements
-                ].join(' ').toLowerCase();
+        const filteredCurrent = currentInternships.filter(item => matchesFilter(item, false, q, cat, mode, stipend, deadline));
+        const filteredPast = pastInternships.filter(item => matchesFilter(item, true, q, cat, mode, stipend, deadline));
 
-                if (!combined.includes(q)) return false;
-            }
+        const totalShown = filteredCurrent.length + filteredPast.length;
+        countText.innerHTML = `Showing <span>${filteredCurrent.length}</span> active &middot; <span>${filteredPast.length}</span> historical ${totalShown === 1 ? 'opportunity' : 'opportunities'}`;
 
-            // Category
-            if (cat && item.category !== cat) return false;
-
-            // Work mode
-            if (mode && item.work_mode !== mode) return false;
-
-            // Stipend
-            if (stipend && item.stipend_type !== stipend) return false;
-
-            // Deadline Urgency
-            if (deadline) {
-                const dl = getDeadlineInfo(item.raw_deadline || item.application_deadline, item.days_left);
-                if (deadline === 'today' && dl.daysLeft !== 0) return false;
-                if (deadline === 'urgent' && (dl.daysLeft < 0 || dl.daysLeft > 3)) return false;
-                if (deadline === 'closing_soon' && (dl.daysLeft < 0 || dl.daysLeft > 7)) return false;
-                if (deadline === 'month' && (dl.daysLeft < 0 || dl.daysLeft > 30)) return false;
-                if (deadline === 'open' && dl.daysLeft <= 7) return false;
-            }
-
-            return true;
-        });
-
-        // Update count text
-        if (filtered.length === 1) {
-            countText.innerHTML = `Showing <span>1</span> available opportunity`;
-        } else {
-            countText.innerHTML = `Showing <span>${filtered.length}</span> of <span>${allInternships.length}</span> opportunities`;
+        if (currentCountBadge) {
+            currentCountBadge.textContent = `${filteredCurrent.length} Open`;
+        }
+        if (pastCountBadge) {
+            pastCountBadge.textContent = `${filteredPast.length} Completed`;
         }
 
-        // Render Cards or Empty State
         grid.innerHTML = '';
-        if (filtered.length === 0) {
+        if (pastGrid) pastGrid.innerHTML = '';
+
+        // Entirely empty (neither current nor past)
+        if (totalShown === 0) {
+            if (currentSection) currentSection.style.display = 'none';
+            if (pastSection) pastSection.style.display = 'none';
+            if (emptyState) emptyState.style.display = 'block';
+            return;
+        }
+
+        if (emptyState) emptyState.style.display = 'none';
+
+        // Section A: Current Opportunities
+        if (currentSection) currentSection.style.display = 'block';
+        if (filteredCurrent.length === 0) {
             grid.style.display = 'none';
-            emptyState.style.display = 'block';
+            if (currentEmptyBanner) currentEmptyBanner.style.display = 'block';
         } else {
             grid.style.display = 'grid';
-            emptyState.style.display = 'none';
-            filtered.forEach(item => {
+            if (currentEmptyBanner) currentEmptyBanner.style.display = 'none';
+            filteredCurrent.forEach(item => {
                 grid.appendChild(createCardElement(item));
             });
+        }
+
+        // Section B: Past Opportunities
+        if (pastSection && pastGrid) {
+            if (filteredPast.length === 0) {
+                pastSection.style.display = 'none';
+            } else {
+                pastSection.style.display = 'block';
+                pastGrid.style.display = 'grid';
+                filteredPast.forEach(item => {
+                    pastGrid.appendChild(createPastCardElement(item));
+                });
+            }
         }
     }
 
@@ -267,9 +368,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await fetch('../admin/api/public_internships.php?action=list');
             const data = await res.json();
 
-            const list = Array.isArray(data.data) ? data.data : (Array.isArray(data.internships) ? data.internships : null);
-            if (data.success && list !== null) {
-                allInternships = list;
+            if (data.success) {
+                if (Array.isArray(data.current)) {
+                    currentInternships = data.current;
+                    pastInternships = Array.isArray(data.past) ? data.past : [];
+                } else {
+                    const list = Array.isArray(data.data) ? data.data : (Array.isArray(data.internships) ? data.internships : []);
+                    currentInternships = list.filter(it => !it.is_past);
+                    pastInternships = list.filter(it => !!it.is_past);
+                }
+
                 activeCategories = data.categories || [];
 
                 // Populate categories select
@@ -281,15 +389,43 @@ document.addEventListener('DOMContentLoaded', () => {
                     filterCategory.appendChild(opt);
                 });
 
+                // Append any custom work modes returned by backend
+                if (filterWorkMode && Array.isArray(data.work_modes)) {
+                    const existingModes = Array.from(filterWorkMode.options).map(o => o.value);
+                    data.work_modes.forEach(wm => {
+                        if (wm && !existingModes.includes(wm)) {
+                            const opt = document.createElement('option');
+                            opt.value = wm;
+                            opt.textContent = wm;
+                            filterWorkMode.appendChild(opt);
+                        }
+                    });
+                }
+
+                // Append any custom stipend types returned by backend
+                if (filterStipend && Array.isArray(data.stipend_types)) {
+                    const existingStipends = Array.from(filterStipend.options).map(o => o.value);
+                    data.stipend_types.forEach(st => {
+                        if (st && !existingStipends.includes(st)) {
+                            const opt = document.createElement('option');
+                            opt.value = st;
+                            opt.textContent = st;
+                            filterStipend.appendChild(opt);
+                        }
+                    });
+                }
+
                 filterAndRender();
             } else {
-                allInternships = [];
+                currentInternships = [];
+                pastInternships = [];
                 filterAndRender();
             }
         } catch (err) {
             console.error('Error fetching internships:', err);
             countText.textContent = 'Unable to load opportunities.';
-            grid.style.display = 'none';
+            if (currentSection) currentSection.style.display = 'none';
+            if (pastSection) pastSection.style.display = 'none';
             emptyState.style.display = 'block';
         } finally {
             if (loader) {

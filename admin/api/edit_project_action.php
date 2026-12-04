@@ -111,8 +111,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $image_path = $project['image_path'];
     $thumbnail_path = handleUpload('thumbnail', $project['thumbnail_path']);
     
-    // If no new file uploaded but thumbnail_url provided, use normalized URL
-    if (!empty($_POST['thumbnail_url']) && (empty($_FILES['thumbnail']['name']) || $_FILES['thumbnail']['error'] !== UPLOAD_ERR_OK)) {
+    // If thumbnail was explicitly marked for deletion, clear it unless a new file/URL replaced it
+    if (isset($_POST['delete_thumbnail']) && $_POST['delete_thumbnail'] == '1' && (empty($_FILES['thumbnail']['name']) || $_FILES['thumbnail']['error'] !== UPLOAD_ERR_OK)) {
+        $thumbnail_path = '';
+    } elseif (!empty($_POST['thumbnail_url']) && (empty($_FILES['thumbnail']['name']) || $_FILES['thumbnail']['error'] !== UPLOAD_ERR_OK)) {
+        // If no new file uploaded but thumbnail_url provided, use normalized URL
         $thumbnail_path = normalize_image_url($_POST['thumbnail_url']);
     }
 

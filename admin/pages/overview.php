@@ -69,8 +69,24 @@ if ($pdo) {
         // Active Published Internships
         $activeInternships = 0;
         try {
-            $stmtIntern = $pdo->query("SELECT COUNT(*) FROM internship_opportunities WHERE status = 'Published' AND deleted_at IS NULL AND application_deadline >= CURDATE()");
+            if (function_exists('syncScheduledInternships')) {
+                syncScheduledInternships($pdo);
+            }
+            $stmtIntern = $pdo->query("SELECT COUNT(*) FROM internship_opportunities WHERE status = 'Published' AND is_public = 1 AND deleted_at IS NULL AND application_deadline >= CURDATE()");
             $activeInternships = (int)$stmtIntern->fetchColumn();
+        } catch (Exception $e) {}
+
+        // Team Members Directory for clickable Team Members card
+        $teamMembersList = [];
+        try {
+            $stmtTeam = $pdo->query("
+                SELECT pm.id, pm.name, pm.role, pm.register_number, pm.linkedin_link, pm.photo_path,
+                       p.id AS project_id, p.title AS project_title, p.slug AS project_slug, p.year AS project_year
+                FROM project_members pm
+                INNER JOIN projects p ON pm.project_id = p.id
+                ORDER BY pm.name ASC, p.year DESC
+            ");
+            $teamMembersList = $stmtTeam->fetchAll();
         } catch (Exception $e) {}
 
     } catch (PDOException $e) {
@@ -105,34 +121,169 @@ require_once '../includes/layout_header.php';
 
 <!-- Stats Grid -->
 <div class="stats-grid">
-    <div class="stat-card stat-blue">
+    <a href="manage_projects.php" class="stat-card stat-blue" style="text-decoration: none; cursor: pointer;" title="View all projects">
         <div class="stat-card-icon"><i class="fa-solid fa-folder-open"></i></div>
         <div class="stat-card-value"><?php echo $totalProjects; ?></div>
         <div class="stat-card-label">Total Projects</div>
-    </div>
-    <div class="stat-card stat-green">
+    </a>
+    <a href="manage_projects.php?status=Completed" class="stat-card stat-green" style="text-decoration: none; cursor: pointer;" title="View completed projects">
         <div class="stat-card-icon"><i class="fa-solid fa-check-circle"></i></div>
         <div class="stat-card-value"><?php echo $completedProjects; ?></div>
         <div class="stat-card-label">Completed</div>
-    </div>
-    <div class="stat-card stat-amber">
+    </a>
+    <a href="manage_projects.php?status=In%20Development" class="stat-card stat-amber" style="text-decoration: none; cursor: pointer;" title="View in-development projects">
         <div class="stat-card-icon"><i class="fa-solid fa-code"></i></div>
         <div class="stat-card-value"><?php echo $inDevProjects; ?></div>
         <div class="stat-card-label">In Development</div>
-    </div>
-    <div class="stat-card stat-teal">
+    </a>
+    <div class="stat-card stat-teal" id="cardTeamMembers" role="button" tabindex="0" style="cursor: pointer;" title="View team members directory">
         <div class="stat-card-icon"><i class="fa-solid fa-users"></i></div>
         <div class="stat-card-value"><?php echo $totalMembers; ?></div>
         <div class="stat-card-label">Team Members</div>
     </div>
-    <a href="manage_internships.php" class="stat-card" style="border-left: 4px solid #f9440d; text-decoration: none;">
+    <a href="manage_internships.php?status=Published" class="stat-card" style="border-left: 4px solid #f9440d; text-decoration: none; cursor: pointer;" title="View active published internships">
         <div class="stat-card-icon" style="color: #f9440d;"><i class="fa-solid fa-briefcase"></i></div>
         <div class="stat-card-value"><?php echo $activeInternships; ?></div>
         <div class="stat-card-label">Active Internships</div>
     </a>
-
-
 </div>
+
+<!-- Team Members Directory Modal -->
+<div id="teamMembersModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); z-index: 1200; align-items: center; justify-content: center; padding: 1rem;">
+    <div class="card" style="width: 780px; max-width: 100%; max-height: 85vh; display: flex; flex-direction: column; margin: 0; padding: 0; overflow: hidden;">
+        <div style="padding: 1.15rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+            <div>
+                <h3 style="margin: 0; font-size: 1.15rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fa-solid fa-users" style="color: #2dd4bf;"></i>
+                    Team Members (<span id="teamModalCount"><?php echo count($teamMembersList); ?></span>)
+                </h3>
+                <p style="margin: 0.2rem 0 0; font-size: 0.8rem; color: var(--text-muted);">Filter contributors by name, role, or project.</p>
+            </div>
+            <button type="button" id="closeTeamModalBtn" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted); padding: 0.25rem;" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div style="padding: 0.9rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+            <div class="search-bar" style="margin: 0; flex: 1 1 220px;">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" id="teamMemberSearch" placeholder="Search member name or role...">
+            </div>
+            <select id="teamProjectFilter" style="padding: 0.5rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elevated, #ffffff); color: var(--text-primary); font-size: 0.85rem; max-width: 260px;">
+                <option value="">All Projects</option>
+                <?php
+                $memberProjects = [];
+                foreach ($teamMembersList as $tm) {
+                    $memberProjects[$tm['project_title']] = true;
+                }
+                ksort($memberProjects);
+                foreach (array_keys($memberProjects) as $mpTitle):
+                ?>
+                    <option value="<?php echo htmlspecialchars($mpTitle); ?>"><?php echo htmlspecialchars($mpTitle); ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div style="padding: 1rem 1.5rem; overflow-y: auto; flex: 1;">
+            <?php if (empty($teamMembersList)): ?>
+                <div style="text-align: center; padding: 2rem; color: var(--text-muted);">No team members found.</div>
+            <?php else: ?>
+                <table class="recent-table" id="teamMembersTable">
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Role</th>
+                            <th>Project</th>
+                            <th style="text-align: right;">Links</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($teamMembersList as $tm): ?>
+                        <tr class="team-modal-row"
+                            data-name="<?php echo htmlspecialchars(strtolower($tm['name'] ?? '')); ?>"
+                            data-role="<?php echo htmlspecialchars(strtolower($tm['role'] ?? '')); ?>"
+                            data-project="<?php echo htmlspecialchars($tm['project_title'] ?? ''); ?>">
+                            <td style="font-weight: 600;">
+                                <?php echo htmlspecialchars($tm['name']); ?>
+                                <?php if (!empty($tm['register_number'])): ?>
+                                    <div style="font-size: 0.72rem; color: var(--text-muted);"><?php echo htmlspecialchars($tm['register_number']); ?></div>
+                                <?php endif; ?>
+                            </td>
+                            <td style="color: var(--text-secondary);"><?php echo htmlspecialchars($tm['role'] ?: 'Member'); ?></td>
+                            <td>
+                                <a href="manage_projects.php?search=<?php echo urlencode($tm['project_title']); ?>" style="color: var(--accent-blue); font-weight: 600;">
+                                    <?php echo htmlspecialchars($tm['project_title']); ?>
+                                </a>
+                            </td>
+                            <td style="text-align: right;">
+                                <div class="project-actions" style="justify-content: flex-end;">
+                                    <?php if (!empty($tm['linkedin_link'])): ?>
+                                        <a href="<?php echo htmlspecialchars($tm['linkedin_link']); ?>" target="_blank" rel="noopener noreferrer" class="btn-action btn-preview" title="LinkedIn Profile"><i class="fa-brands fa-linkedin-in"></i></a>
+                                    <?php endif; ?>
+                                    <a href="../edit_project.php?id=<?php echo (int)$tm['project_id']; ?>" class="btn-action btn-edit" title="Edit Project Team"><i class="fa-solid fa-pen-to-square"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const cardTeam = document.getElementById('cardTeamMembers');
+    const teamModal = document.getElementById('teamMembersModal');
+    const closeTeamBtn = document.getElementById('closeTeamModalBtn');
+    const searchTeam = document.getElementById('teamMemberSearch');
+    const projFilter = document.getElementById('teamProjectFilter');
+    const teamRows = document.querySelectorAll('.team-modal-row');
+    const teamCountEl = document.getElementById('teamModalCount');
+
+    function openTeamModal() {
+        if (teamModal) teamModal.style.display = 'flex';
+    }
+    function closeTeamModal() {
+        if (teamModal) teamModal.style.display = 'none';
+    }
+    if (cardTeam) {
+        cardTeam.addEventListener('click', openTeamModal);
+        cardTeam.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openTeamModal();
+            }
+        });
+    }
+    if (closeTeamBtn) closeTeamBtn.addEventListener('click', closeTeamModal);
+    if (teamModal) {
+        teamModal.addEventListener('click', (e) => {
+            if (e.target === teamModal) closeTeamModal();
+        });
+    }
+
+    function filterTeamRows() {
+        const q = (searchTeam ? searchTeam.value : '').trim().toLowerCase();
+        const proj = (projFilter ? projFilter.value : '').trim();
+        let shown = 0;
+        teamRows.forEach(r => {
+            const name = r.getAttribute('data-name') || '';
+            const role = r.getAttribute('data-role') || '';
+            const rowProj = r.getAttribute('data-project') || '';
+            const matchQ = !q || name.includes(q) || role.includes(q) || rowProj.toLowerCase().includes(q);
+            const matchP = !proj || rowProj === proj;
+            if (matchQ && matchP) {
+                r.style.display = '';
+                shown++;
+            } else {
+                r.style.display = 'none';
+            }
+        });
+        if (teamCountEl) teamCountEl.textContent = shown;
+    }
+
+    if (searchTeam) searchTeam.addEventListener('input', filterTeamRows);
+    if (projFilter) projFilter.addEventListener('change', filterTeamRows);
+});
+</script>
 
 <!-- Charts Row -->
 <div class="charts-grid">
@@ -397,39 +548,68 @@ async function refreshSslNow() {
     Chart.defaults.plugins.tooltip.borderColor = 'rgba(255,255,255,0.1)';
     Chart.defaults.plugins.tooltip.borderWidth = 1;
 
-    // Status Chart (Doughnut)
+    // Status Chart (Doughnut) — clickable slice & legend navigation
+    const statusLabelsArr = <?php echo $statusLabels; ?>;
     const ctxStatus = document.getElementById('statusChart').getContext('2d');
-    new Chart(ctxStatus, {
+    const statusChart = new Chart(ctxStatus, {
         type: 'doughnut',
         data: {
-            labels: <?php echo $statusLabels; ?>,
+            labels: statusLabelsArr,
             datasets: [{
                 data: <?php echo $statusData; ?>,
                 backgroundColor: ['#10b981', '#f59e0b'],
                 borderWidth: 0,
-                hoverOffset: 4
+                hoverOffset: 6
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
             cutout: '75%',
+            onHover: (event, elements) => {
+                if (event.native && event.native.target) {
+                    event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+                }
+            },
+            onClick: (event, elements) => {
+                if (!elements.length) return;
+                const idx = elements[0].index;
+                const selectedStatus = statusLabelsArr[idx];
+                if (selectedStatus) {
+                    window.location.href = 'manage_projects.php?status=' + encodeURIComponent(selectedStatus);
+                }
+            },
             plugins: {
-                legend: { position: 'bottom', labels: { boxWidth: 12, padding: 15 } }
+                legend: {
+                    position: 'bottom',
+                    labels: { boxWidth: 12, padding: 15 },
+                    onHover: (event) => {
+                        if (event.native && event.native.target) {
+                            event.native.target.style.cursor = 'pointer';
+                        }
+                    },
+                    onClick: (event, legendItem) => {
+                        if (legendItem && legendItem.text) {
+                            window.location.href = 'manage_projects.php?status=' + encodeURIComponent(legendItem.text);
+                        }
+                    }
+                }
             }
         }
     });
 
-    // Year Chart (Bar)
+    // Year Chart (Bar) — clickable bar/column navigation
+    const yearLabelsArr = <?php echo $yearLabels; ?>;
     const ctxYear = document.getElementById('yearChart').getContext('2d');
-    new Chart(ctxYear, {
+    const yearChart = new Chart(ctxYear, {
         type: 'bar',
         data: {
-            labels: <?php echo $yearLabels; ?>,
+            labels: yearLabelsArr,
             datasets: [{
                 label: 'Projects',
                 data: <?php echo $yearData; ?>,
                 backgroundColor: 'rgba(56, 189, 248, 0.2)',
+                hoverBackgroundColor: 'rgba(56, 189, 248, 0.4)',
                 borderColor: '#38bdf8',
                 borderWidth: 1,
                 borderRadius: 4
@@ -438,6 +618,20 @@ async function refreshSslNow() {
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            onHover: (event, elements) => {
+                if (event.native && event.native.target) {
+                    event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+                }
+            },
+            onClick: (event, elements) => {
+                if (!elements.length) return;
+                const idx = elements[0].index;
+                const selectedYear = yearLabelsArr[idx];
+                if (selectedYear !== undefined && selectedYear !== null && String(selectedYear) !== '') {
+                    window.location.href = 'manage_projects.php?year=' + encodeURIComponent(selectedYear);
+                }
+            },
             plugins: { legend: { display: false } },
             scales: {
                 y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { stepSize: 1 } },

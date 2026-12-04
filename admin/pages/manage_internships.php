@@ -13,6 +13,7 @@ $internships = [];
 $stats = [
     'total' => 0,
     'published' => 0,
+    'scheduled' => 0,
     'draft' => 0,
     'closed' => 0,
     'expired' => 0
@@ -20,6 +21,9 @@ $stats = [
 
 if ($pdo) {
     try {
+        if (function_exists('syncScheduledInternships')) {
+            syncScheduledInternships($pdo);
+        }
         $stmt = $pdo->query("
             SELECT * FROM internship_opportunities 
             WHERE deleted_at IS NULL 
@@ -38,6 +42,8 @@ if ($pdo) {
                 } else {
                     $stats['published']++;
                 }
+            } elseif ($item['status'] === 'Scheduled') {
+                $stats['scheduled']++;
             } elseif ($item['status'] === 'Draft') {
                 $stats['draft']++;
             } elseif ($item['status'] === 'Closed') {
@@ -68,29 +74,34 @@ require_once '../includes/layout_header.php';
     </div>
 </div>
 
-<!-- Summary Statistics Cards -->
-<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 1.5rem;">
-    <div class="stat-card stat-blue">
+<!-- Summary Statistics Cards (Clickable Filters) -->
+<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 1.5rem;">
+    <div class="stat-card stat-blue internship-stat-filter" data-filter-status="" role="button" tabindex="0" style="cursor: pointer;" title="Show all internships">
         <div class="stat-card-icon"><i class="fa-solid fa-briefcase"></i></div>
         <div class="stat-card-value"><?php echo $stats['total']; ?></div>
         <div class="stat-card-label">Total Internships</div>
     </div>
-    <div class="stat-card stat-green">
+    <div class="stat-card stat-green internship-stat-filter" data-filter-status="Published" role="button" tabindex="0" style="cursor: pointer;" title="Filter by Active Published">
         <div class="stat-card-icon"><i class="fa-solid fa-circle-check"></i></div>
         <div class="stat-card-value"><?php echo $stats['published']; ?></div>
         <div class="stat-card-label">Active Published</div>
     </div>
-    <div class="stat-card stat-amber">
+    <div class="stat-card stat-purple internship-stat-filter" data-filter-status="Scheduled" role="button" tabindex="0" style="cursor: pointer;" title="Filter by Scheduled">
+        <div class="stat-card-icon"><i class="fa-solid fa-clock"></i></div>
+        <div class="stat-card-value"><?php echo $stats['scheduled']; ?></div>
+        <div class="stat-card-label">Scheduled</div>
+    </div>
+    <div class="stat-card stat-amber internship-stat-filter" data-filter-status="Draft" role="button" tabindex="0" style="cursor: pointer;" title="Filter by Drafts">
         <div class="stat-card-icon"><i class="fa-solid fa-file-pen"></i></div>
         <div class="stat-card-value"><?php echo $stats['draft']; ?></div>
         <div class="stat-card-label">Drafts</div>
     </div>
-    <div class="stat-card" style="border-left: 4px solid #64748b;">
+    <div class="stat-card internship-stat-filter" data-filter-status="Closed" role="button" tabindex="0" style="border-left: 4px solid #64748b; cursor: pointer;" title="Filter by Closed">
         <div class="stat-card-icon" style="color: #64748b;"><i class="fa-solid fa-lock"></i></div>
         <div class="stat-card-value"><?php echo $stats['closed']; ?></div>
         <div class="stat-card-label">Closed</div>
     </div>
-    <div class="stat-card" style="border-left: 4px solid #dc2626;">
+    <div class="stat-card internship-stat-filter" data-filter-status="Expired" role="button" tabindex="0" style="border-left: 4px solid #dc2626; cursor: pointer;" title="Filter by Expired">
         <div class="stat-card-icon" style="color: #dc2626;"><i class="fa-solid fa-calendar-xmark"></i></div>
         <div class="stat-card-value"><?php echo $stats['expired']; ?></div>
         <div class="stat-card-label">Expired</div>
@@ -125,6 +136,7 @@ require_once '../includes/layout_header.php';
             <select id="filterStatus" style="padding: 0.45rem 0.85rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #ffffff; color: var(--text-primary); font-size: 0.85rem; font-weight: 500; cursor: pointer;">
                 <option value="">All Statuses</option>
                 <option value="Published">Published (Active)</option>
+                <option value="Scheduled">Scheduled</option>
                 <option value="Draft">Draft</option>
                 <option value="Closed">Closed</option>
                 <option value="Expired">Expired</option>
@@ -270,10 +282,26 @@ require_once '../includes/layout_header.php';
                                 <?php else: ?>
                                     <span class="badge badge-published">Published</span>
                                 <?php endif; ?>
+                            <?php elseif ($item['status'] === 'Scheduled'): ?>
+                                <span class="badge" style="background: rgba(139, 92, 246, 0.15); color: #7c3aed;"><i class="fa-solid fa-clock" style="margin-right: 4px;"></i> Scheduled</span>
+                                <?php if (!empty($item['scheduled_at'])): ?>
+                                    <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.25rem;">
+                                        <?php echo date('M d, g:i A', strtotime($item['scheduled_at'])); ?>
+                                    </div>
+                                <?php endif; ?>
                             <?php elseif ($item['status'] === 'Draft'): ?>
                                 <span class="badge badge-draft">Draft</span>
                             <?php elseif ($item['status'] === 'Closed'): ?>
                                 <span class="badge badge-closed">Closed</span>
+                            <?php endif; ?>
+                            <?php if (isset($item['is_public']) && (int)$item['is_public'] === 0): ?>
+                                <div style="font-size: 0.7rem; color: #ef4444; font-weight: 600; margin-top: 0.25rem;">
+                                    <i class="fa-solid fa-eye-slash"></i> Hidden from Public
+                                </div>
+                            <?php elseif (($item['status'] === 'Closed' || $isExpired) && isset($item['show_in_past']) && (int)$item['show_in_past'] === 0): ?>
+                                <div style="font-size: 0.7rem; color: #f59e0b; font-weight: 600; margin-top: 0.25rem;">
+                                    <i class="fa-solid fa-box-archive"></i> History OFF
+                                </div>
                             <?php endif; ?>
                         </td>
 
@@ -283,34 +311,42 @@ require_once '../includes/layout_header.php';
 
                         <td style="text-align: right;">
                             <div class="project-actions" style="justify-content: flex-end;">
-                                <?php if ($item['status'] === 'Published' && !$isExpired): ?>
+                                <?php if ($item['status'] === 'Published' && !$isExpired && (!isset($item['is_public']) || (int)$item['is_public'] === 1)): ?>
                                     <!-- View on site -->
                                     <a href="../../public/internship-details.html?id=<?php echo $item['id']; ?>" target="_blank" class="btn-action btn-preview" title="View Public Page">
                                         <i class="fa-solid fa-arrow-up-right-from-square"></i>
                                     </a>
+                                <?php elseif (($item['status'] === 'Closed' || $isExpired) && (!isset($item['is_public']) || (int)$item['is_public'] === 1) && (!isset($item['show_in_past']) || (int)$item['show_in_past'] === 1)): ?>
+                                    <!-- View historical archive page -->
+                                    <a href="../../public/internship-details.html?id=<?php echo $item['id']; ?>" target="_blank" class="btn-action btn-preview" title="View History Page">
+                                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                    </a>
+                                <?php endif; ?>
+
+                                <?php if ($item['status'] === 'Published' && !$isExpired): ?>
                                     <!-- Quick Close Button -->
-                                    <button type="button" class="btn-action" style="background: rgba(100,116,139,0.1); color: #64748b;" onclick="toggleStatus(<?php echo $item['id']; ?>, 'close')" title="Close Opportunity">
+                                    <button type="button" class="btn-action" style="background: rgba(100,116,139,0.1); color: #64748b;" onclick="toggleStatus(<?php echo $item['id']; ?>, 'close')" title="Close">
                                         <i class="fa-solid fa-lock"></i>
                                     </button>
                                 <?php elseif ($item['status'] === 'Closed' || $isExpired): ?>
                                     <!-- Quick Reopen Button -->
-                                    <button type="button" class="btn-action" style="background: rgba(16,185,129,0.1); color: #059669;" onclick="toggleStatus(<?php echo $item['id']; ?>, 'reopen')" title="Reopen / Publish Opportunity">
+                                    <button type="button" class="btn-action" style="background: rgba(16,185,129,0.1); color: #059669;" onclick="toggleStatus(<?php echo $item['id']; ?>, 'reopen')" title="Reopen / Publish">
                                         <i class="fa-solid fa-lock-open"></i>
                                     </button>
-                                <?php elseif ($item['status'] === 'Draft'): ?>
+                                <?php elseif ($item['status'] === 'Draft' || $item['status'] === 'Scheduled'): ?>
                                     <!-- Quick Publish Button -->
-                                    <button type="button" class="btn-action" style="background: rgba(16,185,129,0.1); color: #059669;" onclick="toggleStatus(<?php echo $item['id']; ?>, 'publish')" title="Publish Opportunity">
+                                    <button type="button" class="btn-action" style="background: rgba(16,185,129,0.1); color: #059669;" onclick="toggleStatus(<?php echo $item['id']; ?>, 'publish')" title="Publish">
                                         <i class="fa-solid fa-globe"></i>
                                     </button>
                                 <?php endif; ?>
 
                                 <!-- Edit -->
-                                <a href="edit_internship.php?id=<?php echo $item['id']; ?>" class="btn-action btn-edit" title="Edit Opportunity">
+                                <a href="edit_internship.php?id=<?php echo $item['id']; ?>" class="btn-action btn-edit" title="Edit">
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </a>
 
                                 <!-- Delete -->
-                                <a href="../api/delete_internship.php?id=<?php echo $item['id']; ?>" class="btn-action btn-delete" title="Delete Opportunity">
+                                <a href="../api/delete_internship.php?id=<?php echo $item['id']; ?>" class="btn-action btn-delete" data-delete-name="<?php echo htmlspecialchars($item['internship_title'] . ' — ' . $item['company_name']); ?>" data-delete-type="internship" data-permanent="false" title="Delete">
                                     <i class="fa-solid fa-trash-can"></i>
                                 </a>
                             </div>
@@ -383,8 +419,39 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Check URL parameters for alerts
+    // Clickable stat cards filter
+    document.querySelectorAll('.internship-stat-filter').forEach(card => {
+        const trigger = () => {
+            const targetStatus = card.getAttribute('data-filter-status') || '';
+            if (filterSt) filterSt.value = targetStatus;
+            if (filterDl) filterDl.value = '';
+            applyFilters();
+        };
+        card.addEventListener('click', trigger);
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                trigger();
+            }
+        });
+    });
+
+    // Check URL parameters for filters and alerts
     const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('status') && filterSt) {
+        filterSt.value = urlParams.get('status');
+    }
+    if (urlParams.has('category') && filterCat) {
+        filterCat.value = urlParams.get('category');
+    }
+    if (urlParams.has('deadline') && filterDl) {
+        filterDl.value = urlParams.get('deadline');
+    }
+    if (urlParams.has('search') && searchInput) {
+        searchInput.value = urlParams.get('search');
+    }
+    applyFilters();
+
     const successMsg = urlParams.get('success');
     const errorMsg = urlParams.get('error');
 

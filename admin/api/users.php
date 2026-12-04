@@ -36,13 +36,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
-        if (strlen($username) < 3) {
-            echo json_encode(['success' => false, 'message' => 'Username must be at least 3 characters long.']);
+        if (!preg_match('/^[A-Za-z0-9_]{3,50}$/', $username)) {
+            echo json_encode(['success' => false, 'message' => 'Username must be 3-50 alphanumeric or underscore characters.']);
             exit;
         }
 
-        if (strlen($password) < 8) {
-            echo json_encode(['success' => false, 'message' => 'Password must be at least 8 characters long.']);
+        if (strlen($password) < 8 || !preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) || !preg_match('/\d/', $password) || !preg_match('/[^A-Za-z0-9]/', $password)) {
+            echo json_encode(['success' => false, 'message' => 'Password must be at least 8 characters and include uppercase, lowercase, a number, and a special symbol.']);
             exit;
         }
 
@@ -83,8 +83,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         try {
             if (!empty($password)) {
-                if (strlen($password) < 8) {
-                    echo json_encode(['success' => false, 'message' => 'New password must be at least 8 characters long.']);
+                if (strlen($password) < 8 || !preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) || !preg_match('/\d/', $password) || !preg_match('/[^A-Za-z0-9]/', $password)) {
+                    echo json_encode(['success' => false, 'message' => 'New password must be at least 8 characters and include uppercase, lowercase, a number, and a special symbol.']);
                     exit;
                 }
                 // Update role and password

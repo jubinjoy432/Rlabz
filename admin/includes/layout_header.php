@@ -1,10 +1,11 @@
 <?php
 // admin/includes/layout_header.php
+date_default_timezone_set('Asia/Kolkata');
 $currentPage = basename($_SERVER['PHP_SELF']);
 // Determine path offset based on current location
 $isRootAdmin = (basename(dirname($_SERVER['PHP_SELF'])) === 'admin');
 $faviconPath = $isRootAdmin ? "../assets/images/rlabz-icon.png?v=2" : "../../assets/images/rlabz-icon.png?v=2";
-$cssPath = $isRootAdmin ? 'assets/css/admin_style.css?v=2.3' : '../assets/css/admin_style.css?v=2.3';
+$cssPath = $isRootAdmin ? 'assets/css/admin_style.css?v=2.6' : '../assets/css/admin_style.css?v=2.6';
 $homePath = $isRootAdmin ? 'pages/overview.php' : 'overview.php';
 $managePath = $isRootAdmin ? 'pages/manage_projects.php' : 'manage_projects.php';
 $addPath = $isRootAdmin ? 'pages/add_project.php' : 'add_project.php';
@@ -38,7 +39,7 @@ if (isset($pdo) && $pdo) {
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="<?php echo $themeJsPath; ?>"></script>
-    <link rel="stylesheet" href="<?php echo $cssPath; ?>?v=2.1">
+    <link rel="stylesheet" href="<?php echo $cssPath; ?>">
 </head>
 <body>
 

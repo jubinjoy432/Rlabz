@@ -177,26 +177,44 @@ require_once 'includes/layout_header.php';
                     </div>
                 <?php else: ?>
                     <?php foreach ($faculties as $f): ?>
-                        <div class="faculty-member-row" style="display:flex; gap:0.5rem; margin-bottom:0.5rem; align-items: center; flex-wrap: wrap;">
+                        <div class="faculty-member-row" style="display:flex; gap:0.5rem; margin-bottom:0.65rem; align-items: flex-start; flex-wrap: wrap;">
                             <input type="text" name="faculty_names[]" value="<?= htmlspecialchars($f['name'] ?? '') ?>" placeholder="Faculty Name" style="flex: 1; min-width: 140px;">
                             <input type="text" name="faculty_designations[]" value="<?= htmlspecialchars($f['designation'] ?? '') ?>" placeholder="Designation" style="flex: 1; min-width: 130px;">
                             <input type="text" name="faculty_linkedin[]" value="<?= htmlspecialchars($f['linkedin_link'] ?? '') ?>" placeholder="LinkedIn URL" style="flex: 1; min-width: 130px;">
-                            
-                            <div style="display:flex; flex-direction:column; flex:1; min-width: 130px;">
-                                <input type="file" name="faculty_photos[]" accept="image/*" title="Upload new file to replace">
-                                <?php if(!empty($f['photo_path'])): ?>
-                                    <?php 
-                                        $fImg = $f['photo_path'];
-                                        $fSrc = (str_starts_with($fImg, 'http://') || str_starts_with($fImg, 'https://')) ? $fImg : '../' . $fImg;
-                                    ?>
-                                    <div style="display:flex; align-items:center; margin-top:4px; gap:6px;">
-                                        <img src="<?= htmlspecialchars($fSrc) ?>" alt="Current image" style="width:24px; height:24px; object-fit:cover; border-radius:50%; border:1px solid rgba(0,0,0,0.1);">
-                                        <span style="font-size: 0.7rem; color: #64748b;">Current photo</span>
+                            <?php
+                                $fImg = trim($f['photo_path'] ?? '');
+                                $fIsUrl = ($fImg !== '') && (str_starts_with($fImg, 'http://') || str_starts_with($fImg, 'https://'));
+                                $fSrc = $fIsUrl ? $fImg : ($fImg !== '' ? '../' . ltrim($fImg, '/') : '');
+                            ?>
+                            <div style="display:flex; flex-direction:column; flex:1; min-width: 150px;">
+                                <input type="file" name="faculty_photos[]" accept="image/*" title="Upload new file to replace" onchange="if(this.files && this.files[0]){ const row=this.closest('.faculty-member-row'); if(row){ const u=row.querySelector('.person-photo-url-input'); if(u) u.value=''; const ex=row.querySelector('.person-existing-photo'); if(ex) ex.value=''; } }">
+                                <?php if($fImg !== '' && !$fIsUrl): ?>
+                                    <div class="person-photo-preview-box" style="display:flex; align-items:center; justify-content:space-between; margin-top:6px; gap:6px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border);">
+                                        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                                            <img src="<?= htmlspecialchars($fSrc) ?>" alt="Uploaded photo" style="width:26px; height:26px; object-fit:cover; border-radius:50%; border:1px solid rgba(0,0,0,0.12); flex-shrink:0;">
+                                            <span style="font-size: 0.72rem; color: var(--text-muted); white-space:nowrap;">Uploaded photo</span>
+                                        </div>
+                                        <button type="button" class="btn-remove-media" style="padding: 3px 8px; font-size: 0.72rem;" onclick="confirmDeletePersonPhoto(this, 'Faculty Photo')" title="Remove photo">
+                                            <i class="fa-solid fa-trash-can"></i> Remove
+                                        </button>
                                     </div>
                                 <?php endif; ?>
                             </div>
-                            <input type="url" name="faculty_photo_urls[]" value="<?= (str_starts_with($f['photo_path'] ?? '', 'http://') || str_starts_with($f['photo_path'] ?? '', 'https://')) ? htmlspecialchars($f['photo_path']) : '' ?>" placeholder="Or Photo URL / Drive Link" style="flex: 1.5; min-width: 160px;">
-                            <input type="hidden" name="existing_faculty_photos[]" value="<?= htmlspecialchars($f['photo_path'] ?? '') ?>">
+                            <div style="display:flex; flex-direction:column; flex:1.5; min-width: 180px;">
+                                <input type="url" name="faculty_photo_urls[]" class="person-photo-url-input" value="<?= $fIsUrl ? htmlspecialchars($fImg) : '' ?>" placeholder="Or Photo URL / Drive Link" oninput="onPersonPhotoUrlChange(this)">
+                                <?php if($fImg !== '' && $fIsUrl): ?>
+                                    <div class="person-photo-preview-box" style="display:flex; align-items:center; justify-content:space-between; margin-top:6px; gap:6px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border);">
+                                        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                                            <img src="<?= htmlspecialchars($fSrc) ?>" alt="Linked photo" style="width:26px; height:26px; object-fit:cover; border-radius:50%; border:1px solid rgba(0,0,0,0.12); flex-shrink:0;" onerror="this.style.display='none';">
+                                            <span style="font-size: 0.72rem; color: var(--text-muted); white-space:nowrap;">Linked photo</span>
+                                        </div>
+                                        <button type="button" class="btn-remove-media" style="padding: 3px 8px; font-size: 0.72rem;" onclick="confirmDeletePersonPhoto(this, 'Faculty Photo')" title="Remove linked photo">
+                                            <i class="fa-solid fa-trash-can"></i> Remove
+                                        </button>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                            <input type="hidden" name="existing_faculty_photos[]" class="person-existing-photo" value="<?= htmlspecialchars($fImg) ?>">
                             
                             <button type="button" class="btn-remove" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
                         </div>
@@ -221,26 +239,44 @@ require_once 'includes/layout_header.php';
                     </div>
                 <?php else: ?>
                     <?php foreach ($members as $m): ?>
-                        <div class="team-member-row" style="display:flex; gap:0.5rem; margin-bottom:0.5rem; align-items: center; flex-wrap: wrap;">
+                        <div class="team-member-row" style="display:flex; gap:0.5rem; margin-bottom:0.65rem; align-items: flex-start; flex-wrap: wrap;">
                             <input type="text" name="member_names[]" value="<?= htmlspecialchars($m['name'] ?? '') ?>" placeholder="Student Name" style="flex: 1; min-width: 140px;">
                             <input type="text" name="member_roles[]" value="<?= htmlspecialchars($m['role'] ?? '') ?>" placeholder="Role (optional)" style="flex: 1; min-width: 130px;">
                             <input type="text" name="member_linkedin[]" value="<?= htmlspecialchars($m['linkedin_link'] ?? '') ?>" placeholder="LinkedIn URL (optional)" style="flex: 1; min-width: 130px;">
-                            
-                            <div style="display:flex; flex-direction:column; flex:1; min-width: 130px;">
-                                <input type="file" name="member_photos[]" accept="image/*" title="Upload new file to replace">
-                                <?php if(!empty($m['photo_path'])): ?>
-                                    <?php 
-                                        $mImg = $m['photo_path'];
-                                        $mSrc = (str_starts_with($mImg, 'http://') || str_starts_with($mImg, 'https://')) ? $mImg : '../' . $mImg;
-                                    ?>
-                                    <div style="display:flex; align-items:center; margin-top:4px; gap:6px;">
-                                        <img src="<?= htmlspecialchars($mSrc) ?>" alt="Current image" style="width:24px; height:24px; object-fit:cover; border-radius:50%; border:1px solid rgba(0,0,0,0.1);">
-                                        <span style="font-size: 0.7rem; color: #64748b;">Current photo</span>
+                            <?php
+                                $mImg = trim($m['photo_path'] ?? '');
+                                $mIsUrl = ($mImg !== '') && (str_starts_with($mImg, 'http://') || str_starts_with($mImg, 'https://'));
+                                $mSrc = $mIsUrl ? $mImg : ($mImg !== '' ? '../' . ltrim($mImg, '/') : '');
+                            ?>
+                            <div style="display:flex; flex-direction:column; flex:1; min-width: 150px;">
+                                <input type="file" name="member_photos[]" accept="image/*" title="Upload new file to replace" onchange="if(this.files && this.files[0]){ const row=this.closest('.team-member-row'); if(row){ const u=row.querySelector('.person-photo-url-input'); if(u) u.value=''; const ex=row.querySelector('.person-existing-photo'); if(ex) ex.value=''; } }">
+                                <?php if($mImg !== '' && !$mIsUrl): ?>
+                                    <div class="person-photo-preview-box" style="display:flex; align-items:center; justify-content:space-between; margin-top:6px; gap:6px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border);">
+                                        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                                            <img src="<?= htmlspecialchars($mSrc) ?>" alt="Uploaded photo" style="width:26px; height:26px; object-fit:cover; border-radius:50%; border:1px solid rgba(0,0,0,0.12); flex-shrink:0;">
+                                            <span style="font-size: 0.72rem; color: var(--text-muted); white-space:nowrap;">Uploaded photo</span>
+                                        </div>
+                                        <button type="button" class="btn-remove-media" style="padding: 3px 8px; font-size: 0.72rem;" onclick="confirmDeletePersonPhoto(this, 'Team Member Photo')" title="Remove photo">
+                                            <i class="fa-solid fa-trash-can"></i> Remove
+                                        </button>
                                     </div>
                                 <?php endif; ?>
                             </div>
-                            <input type="url" name="member_photo_urls[]" value="<?= (str_starts_with($m['photo_path'] ?? '', 'http://') || str_starts_with($m['photo_path'] ?? '', 'https://')) ? htmlspecialchars($m['photo_path']) : '' ?>" placeholder="Or Photo URL / Drive Link" style="flex: 1.5; min-width: 160px;">
-                            <input type="hidden" name="existing_photos[]" value="<?= htmlspecialchars($m['photo_path'] ?? '') ?>">
+                            <div style="display:flex; flex-direction:column; flex:1.5; min-width: 180px;">
+                                <input type="url" name="member_photo_urls[]" class="person-photo-url-input" value="<?= $mIsUrl ? htmlspecialchars($mImg) : '' ?>" placeholder="Or Photo URL / Drive Link" oninput="onPersonPhotoUrlChange(this)">
+                                <?php if($mImg !== '' && $mIsUrl): ?>
+                                    <div class="person-photo-preview-box" style="display:flex; align-items:center; justify-content:space-between; margin-top:6px; gap:6px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border);">
+                                        <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                                            <img src="<?= htmlspecialchars($mSrc) ?>" alt="Linked photo" style="width:26px; height:26px; object-fit:cover; border-radius:50%; border:1px solid rgba(0,0,0,0.12); flex-shrink:0;" onerror="this.style.display='none';">
+                                            <span style="font-size: 0.72rem; color: var(--text-muted); white-space:nowrap;">Linked photo</span>
+                                        </div>
+                                        <button type="button" class="btn-remove-media" style="padding: 3px 8px; font-size: 0.72rem;" onclick="confirmDeletePersonPhoto(this, 'Team Member Photo')" title="Remove linked photo">
+                                            <i class="fa-solid fa-trash-can"></i> Remove
+                                        </button>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                            <input type="hidden" name="existing_photos[]" class="person-existing-photo" value="<?= htmlspecialchars($mImg) ?>">
                             
                             <button type="button" class="btn-remove" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
                         </div>
@@ -269,24 +305,41 @@ require_once 'includes/layout_header.php';
 
         <div class="form-group">
             <label>Project Thumbnail (Upload new or provide URL/Drive link)</label>
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.35rem;">
-                <input type="file" name="thumbnail" accept="image/*" style="flex: 1; min-width: 200px;">
-                <input type="url" name="thumbnail_url" value="<?= (str_starts_with($project['thumbnail_path'] ?? '', 'http://') || str_starts_with($project['thumbnail_path'] ?? '', 'https://')) ? htmlspecialchars($project['thumbnail_path']) : '' ?>" placeholder="Or paste image URL / Google Drive link" style="flex: 1.5; min-width: 250px;">
-            </div>
-            <?php if($project['thumbnail_path']): ?>
-                <?php 
-                    $thumbSrc = (str_starts_with($project['thumbnail_path'], 'http://') || str_starts_with($project['thumbnail_path'], 'https://')) ? $project['thumbnail_path'] : '../' . $project['thumbnail_path'];
-                ?>
-                <div id="thumbnail-preview-card" style="margin-top: 10px; display: flex; align-items: center; gap: 15px; background: var(--white); padding: 10px; border-radius: 8px; border: 1px solid var(--hairline-slate);">
-                    <img src="<?= htmlspecialchars($thumbSrc) ?>" alt="Thumbnail" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
-                    <div style="flex: 1;">
-                        <span style="font-size: 0.8rem; color: var(--slate-text); display: block; margin-bottom: 4px;">Current: <?= htmlspecialchars($project['thumbnail_path']) ?></span>
-                        <button type="button" class="btn-action" style="background: #F9440D; color: white; border: none; padding: 6px 16px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; display: inline-block; white-space: nowrap; margin-top: 4px; height: auto; width: auto;" onclick="document.getElementById('thumbnail-preview-card').style.display='none'; const input = document.createElement('input'); input.type='hidden'; input.name='delete_thumbnail'; input.value='1'; this.parentElement.appendChild(input);">
-                            Delete
-                        </button>
-                    </div>
+            <?php
+                $rawThumb = trim($project['thumbnail_path'] ?? '');
+                $thumbIsUrl = ($rawThumb !== '') && (str_starts_with($rawThumb, 'http://') || str_starts_with($rawThumb, 'https://'));
+                $thumbSrc = $thumbIsUrl ? $rawThumb : ($rawThumb !== '' ? '../' . ltrim($rawThumb, '/') : '');
+            ?>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-start;">
+                <div style="flex: 1; min-width: 220px; display: flex; flex-direction: column;">
+                    <input type="file" name="thumbnail" accept="image/*" style="width: 100%;">
+                    <?php if($rawThumb !== '' && !$thumbIsUrl): ?>
+                        <div id="thumbnail-preview-card" style="margin-top: 8px; display: flex; align-items: center; gap: 12px; background: var(--white); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);">
+                            <img src="<?= htmlspecialchars($thumbSrc) ?>" alt="Thumbnail" style="width: 46px; height: 46px; object-fit: cover; border-radius: 6px; flex-shrink: 0;">
+                            <div style="flex: 1; min-width: 0;">
+                                <span style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Uploaded: <?= htmlspecialchars(basename($rawThumb)) ?></span>
+                                <button type="button" class="btn-remove-media" onclick="confirmDeleteProjectThumbnail(this)">
+                                    <i class="fa-solid fa-trash-can"></i> Remove Thumbnail
+                                </button>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                 </div>
-            <?php endif; ?>
+                <div style="flex: 1.5; min-width: 250px; display: flex; flex-direction: column;">
+                    <input type="url" name="thumbnail_url" value="<?= $thumbIsUrl ? htmlspecialchars($rawThumb) : '' ?>" placeholder="Or paste image URL / Google Drive link" style="width: 100%;">
+                    <?php if($rawThumb !== '' && $thumbIsUrl): ?>
+                        <div id="thumbnail-preview-card" style="margin-top: 8px; display: flex; align-items: center; gap: 12px; background: var(--white); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);">
+                            <img src="<?= htmlspecialchars($thumbSrc) ?>" alt="Linked Thumbnail" style="width: 46px; height: 46px; object-fit: cover; border-radius: 6px; flex-shrink: 0;" onerror="this.style.display='none';">
+                            <div style="flex: 1; min-width: 0;">
+                                <span style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Linked: <?= htmlspecialchars($rawThumb) ?></span>
+                                <button type="button" class="btn-remove-media" onclick="confirmDeleteProjectThumbnail(this)">
+                                    <i class="fa-solid fa-trash-can"></i> Remove Thumbnail Link
+                                </button>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
         </div>
 
 
@@ -307,8 +360,8 @@ require_once 'includes/layout_header.php';
                                     <span style="font-size: 0.75rem; color: var(--slate-text); display: block; margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="<?= htmlspecialchars(basename($ss['image_path'])) ?>">
                                         <?= htmlspecialchars(basename($ss['image_path'])) ?>
                                     </span>
-                                    <button type="button" class="btn-action" style="background: #F9440D; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; width: 100%; height: auto;" onclick="document.getElementById('screenshot-card-<?= $ss['id'] ?>').style.display='none'; const input = document.createElement('input'); input.type='hidden'; input.name='delete_screenshots[]'; input.value='<?= $ss['id'] ?>'; this.parentElement.appendChild(input);">
-                                        Delete
+                                    <button type="button" class="btn-remove-media" style="width: 100%;" onclick="confirmDeleteProjectScreenshot(<?= $ss['id'] ?>, '<?= htmlspecialchars(addslashes(basename($ss['image_path']))) ?>', this)">
+                                        <i class="fa-solid fa-trash-can"></i> Remove
                                     </button>
                                 </div>
                             </div>
@@ -468,6 +521,90 @@ require_once 'includes/layout_header.php';
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> Fetch SSL Details';
     });
+
+    function onPersonPhotoUrlChange(urlInp) {
+        const row = urlInp.closest('.faculty-member-row, .team-member-row');
+        if (!row) return;
+        const ex = row.querySelector('.person-existing-photo');
+        const val = (urlInp.value || '').trim();
+        if (!val && ex && (ex.value.startsWith('http://') || ex.value.startsWith('https://'))) {
+            ex.value = '';
+            const previewBox = urlInp.parentElement.querySelector('.person-photo-preview-box');
+            if (previewBox) previewBox.remove();
+        }
+    }
+
+    function confirmDeletePersonPhoto(btn, labelText) {
+        const row = btn.closest('.faculty-member-row, .team-member-row');
+        const box = btn.closest('.person-photo-preview-box');
+        window.rlabzConfirmDelete({
+            title: 'Remove ' + (labelText || 'Photo'),
+            recordName: labelText || 'Saved Photo',
+            message: 'Remove this saved photo? Changes will take effect when you click Save Changes.',
+            permanent: true,
+            onConfirm: function() {
+                if (row) {
+                    const ex = row.querySelector('.person-existing-photo');
+                    const urlInp = row.querySelector('.person-photo-url-input');
+                    const fileInp = row.querySelector('input[type="file"]');
+                    if (ex) ex.value = '';
+                    if (urlInp) urlInp.value = '';
+                    if (fileInp) fileInp.value = '';
+                }
+                if (box) box.remove();
+                document.getElementById('rlabzConfirmDeleteModal').classList.remove('active');
+                if (typeof showAdminToast === 'function') {
+                    showAdminToast('success', 'Photo Removed', 'Photo cleared. Click Save Changes to update the project.');
+                }
+            }
+        });
+    }
+
+    function confirmDeleteProjectThumbnail(btn) {
+        window.rlabzConfirmDelete({
+            title: 'Delete Project Thumbnail',
+            recordName: 'Current Thumbnail Image',
+            message: 'Remove the current project thumbnail? This will be applied when you save changes.',
+            permanent: true,
+            onConfirm: function() {
+                const card = document.getElementById('thumbnail-preview-card');
+                if (card) card.style.display = 'none';
+                const urlInp = document.querySelector('input[name="thumbnail_url"]');
+                if (urlInp) urlInp.value = '';
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'delete_thumbnail';
+                input.value = '1';
+                btn.parentElement.appendChild(input);
+                document.getElementById('rlabzConfirmDeleteModal').classList.remove('active');
+                if (typeof showAdminToast === 'function') {
+                    showAdminToast('success', 'Marked for Removal', 'Thumbnail marked for deletion. Click Save Changes to apply.');
+                }
+            }
+        });
+    }
+
+    function confirmDeleteProjectScreenshot(ssId, fileName, btn) {
+        window.rlabzConfirmDelete({
+            title: 'Delete Project Screenshot',
+            recordName: fileName || ('Screenshot #' + ssId),
+            message: 'Remove this project screenshot? This will be permanently deleted when you save changes.',
+            permanent: true,
+            onConfirm: function() {
+                const card = document.getElementById('screenshot-card-' + ssId);
+                if (card) card.style.display = 'none';
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'delete_screenshots[]';
+                input.value = ssId;
+                btn.parentElement.appendChild(input);
+                document.getElementById('rlabzConfirmDeleteModal').classList.remove('active');
+                if (typeof showAdminToast === 'function') {
+                    showAdminToast('success', 'Marked for Removal', 'Screenshot marked for deletion. Click Save Changes to apply.');
+                }
+            }
+        });
+    }
 
     function toggleDepartmentOther(val) {
         const group = document.getElementById('departmentOtherGroup');

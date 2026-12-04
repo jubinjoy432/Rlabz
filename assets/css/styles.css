@@ -10337,3 +10337,48 @@ html.lenis body {
     margin: 0;
     line-height: 1.6;
 }
+
+/* =====================================================
+   Contact & Footer Email Copy Button
+   ===================================================== */
+.copy-email-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.copy-email-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    background: rgba(14, 165, 233, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #38bdf8;
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    line-height: 1.2;
+}
+
+.copy-email-btn i {
+    color: inherit !important;
+    margin-top: 0 !important;
+    font-size: 0.78rem;
+}
+
+.copy-email-btn:hover {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+.copy-email-btn.copied {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: rgba(52, 211, 153, 0.45);
+    color: #34d399;
+}

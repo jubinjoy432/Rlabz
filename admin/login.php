@@ -403,6 +403,11 @@ if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true
         body.dark-mode .input-wrapper input:focus { border-color: #38bdf8; box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15); }
         body.dark-mode .input-wrapper i { color: #64748b; }
         body.dark-mode .theme-toggle-btn { background: #0f172a !important; border-color: #334155 !important; color: #f59e0b !important; }
+        html[data-theme="dark"], body.dark-mode, body.dark-mode * { scrollbar-width: thin; scrollbar-color: #334155 #0b1120; }
+        html[data-theme="dark"]::-webkit-scrollbar, body.dark-mode::-webkit-scrollbar { width: 8px; height: 8px; }
+        html[data-theme="dark"]::-webkit-scrollbar-track, body.dark-mode::-webkit-scrollbar-track { background: #0b1120; }
+        html[data-theme="dark"]::-webkit-scrollbar-thumb, body.dark-mode::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; border: 2px solid #0b1120; }
+        html[data-theme="dark"]::-webkit-scrollbar-thumb:hover, body.dark-mode::-webkit-scrollbar-thumb:hover { background: #475569; }
     </style>
     <script src="../assets/js/theme.js"></script>
 </head>
@@ -443,35 +448,21 @@ if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true
                     <label for="username">Username</label>
                     <div class="input-wrapper">
                         <i class="fa-solid fa-user input-icon"></i>
-                        <input type="text" id="username" name="username" placeholder="Enter your username" required autocomplete="username" minlength="3">
+                        <input type="text" id="username" name="username" placeholder="Enter your username" required autocomplete="username">
                     </div>
-                    <div class="field-feedback" id="usernameFeedback">Please enter at least 3 characters.</div>
+                    <div class="field-feedback" id="usernameFeedback">Please enter your username.</div>
                 </div>
                 
                 <div class="form-group">
                     <label for="password">Password</label>
                     <div class="input-wrapper">
                         <i class="fa-solid fa-lock input-icon"></i>
-                        <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password" minlength="6">
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
                         <button type="button" class="toggle-password-btn" id="toggleLoginPassword" aria-label="Show password" title="Show password">
                             <i class="fa-solid fa-eye" id="toggleLoginPasswordIcon"></i>
                         </button>
                     </div>
-                    <div class="field-feedback" id="passwordFeedback">Password must be at least 6 characters.</div>
-
-                    <!-- Live Password Strength Meter -->
-                    <div class="password-strength-wrap" id="loginStrengthWrap">
-                        <div class="strength-bars">
-                            <div class="strength-bar" id="loginStr1"></div>
-                            <div class="strength-bar" id="loginStr2"></div>
-                            <div class="strength-bar" id="loginStr3"></div>
-                            <div class="strength-bar" id="loginStr4"></div>
-                        </div>
-                        <div class="strength-meta">
-                            <span class="strength-status" id="loginStrLabel">Strength: Evaluating...</span>
-                            <span class="strength-hint">Min 6 chars</span>
-                        </div>
-                    </div>
+                    <div class="field-feedback" id="passwordFeedback">Please enter your password.</div>
                 </div>
                 
                 <button type="submit" class="btn-submit" id="loginSubmitBtn">
@@ -500,14 +491,6 @@ if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true
         const submitBtn = document.getElementById('loginSubmitBtn');
         const usernameFb = document.getElementById('usernameFeedback');
         const passwordFb = document.getElementById('passwordFeedback');
-        const strengthWrap = document.getElementById('loginStrengthWrap');
-        const strengthLabel = document.getElementById('loginStrLabel');
-        const strBars = [
-            document.getElementById('loginStr1'),
-            document.getElementById('loginStr2'),
-            document.getElementById('loginStr3'),
-            document.getElementById('loginStr4')
-        ];
 
         // 1. Password Visibility Toggle
         if (toggleBtn) {
@@ -520,59 +503,28 @@ if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true
             });
         }
 
-        // 2. Real-time Password Strength Evaluation
-        function evaluateStrength(val) {
-            if (!val) return 0;
-            let score = 0;
-            if (val.length >= 6) score++;
-            if (val.length >= 10) score++;
-            if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
-            if (/\d/.test(val) || /[^A-Za-z0-9]/.test(val)) score++;
-            return Math.min(4, Math.max(1, score));
-        }
-
         if (passwordInput) {
             passwordInput.addEventListener('input', () => {
-                const val = passwordInput.value;
-                if (!val) {
-                    strengthWrap.style.display = 'none';
-                    passwordFb.style.display = 'none';
-                    return;
-                }
-                strengthWrap.style.display = 'block';
                 passwordFb.style.display = 'none';
-
-                const score = evaluateStrength(val);
-                const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'];
-                const labels = ['Weak', 'Fair', 'Good', 'Strong'];
-
-                strBars.forEach((bar, idx) => {
-                    if (idx < score) {
-                        bar.style.background = colors[score - 1];
-                    } else {
-                        bar.style.background = document.body.classList.contains('dark-mode') ? '#334155' : '#e2e8f0';
-                    }
-                });
-
-                strengthLabel.textContent = `Strength: ${labels[score - 1]}`;
-                strengthLabel.style.color = colors[score - 1];
+                passwordInput.style.borderColor = '';
             });
         }
 
         if (usernameInput) {
             usernameInput.addEventListener('input', () => {
                 usernameFb.style.display = 'none';
+                usernameInput.style.borderColor = '';
             });
         }
 
-        // 3. Form Submission Client Validation
+        // 2. Form Submission Client Validation (non-empty only)
         if (form) {
             form.addEventListener('submit', (e) => {
                 let isValid = true;
                 const uVal = usernameInput.value.trim();
                 const pVal = passwordInput.value;
 
-                if (!uVal || uVal.length < 3) {
+                if (!uVal) {
                     isValid = false;
                     usernameFb.style.display = 'block';
                     usernameInput.style.borderColor = '#ef4444';
@@ -582,11 +534,11 @@ if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true
                     usernameInput.style.borderColor = '';
                 }
 
-                if (!pVal || pVal.length < 6) {
+                if (!pVal) {
                     isValid = false;
                     passwordFb.style.display = 'block';
                     passwordInput.style.borderColor = '#ef4444';
-                    if (isValid) passwordInput.focus();
+                    if (uVal) passwordInput.focus();
                 } else {
                     passwordFb.style.display = 'none';
                     passwordInput.style.borderColor = '';

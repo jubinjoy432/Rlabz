@@ -399,16 +399,28 @@ async function toggleRead(id, markAsRead) {
 }
 
 async function deleteAnnouncement(id) {
-    if (!confirm('Are you sure you want to delete this announcement?')) return;
-    try {
-        const res = await fetch(`../api/mark_announcement_read.php?id=${id}&action=delete`);
-        const data = await res.json();
-        if(data.success) {
-            const el = document.getElementById(`annItem-${id}`);
-            if (el) el.remove();
-            window.location.reload();
+    const item = document.getElementById(`annItem-${id}`);
+    const titleEl = item ? item.querySelector('strong') : null;
+    const recordName = titleEl ? titleEl.textContent.trim() : `Announcement #${id}`;
+
+    window.rlabzConfirmDelete({
+        title: 'Delete Announcement',
+        recordName: recordName,
+        message: 'Are you sure you want to delete this announcement?',
+        permanent: true,
+        onConfirm: async function() {
+            const res = await fetch(`../api/mark_announcement_read.php?id=${id}&action=delete`);
+            const data = await res.json();
+            if (data.success) {
+                window.location.href = 'announcements.php?success=' + encodeURIComponent('Announcement deleted successfully.');
+            } else {
+                document.getElementById('rlabzConfirmDeleteModal').classList.remove('active');
+                if (typeof showAdminToast === 'function') {
+                    showAdminToast('error', 'Delete Failed', data.error || 'Could not delete announcement.');
+                }
+            }
         }
-    } catch(e) { console.error(e); }
+    });
 }
 
 async function markAllRead() {
@@ -422,14 +434,24 @@ async function markAllRead() {
 }
 
 async function clearReadAnnouncements() {
-    if (!confirm('Permanently delete all read announcements?')) return;
-    try {
-        const res = await fetch(`../api/mark_announcement_read.php?action=delete_read`);
-        const data = await res.json();
-        if(data.success) {
-            window.location.reload();
+    window.rlabzConfirmDelete({
+        title: 'Clear Read Announcements',
+        recordName: 'All Read Announcements',
+        message: 'Are you sure you want to delete all announcements marked as read?',
+        permanent: true,
+        onConfirm: async function() {
+            const res = await fetch(`../api/mark_announcement_read.php?action=delete_read`);
+            const data = await res.json();
+            if (data.success) {
+                window.location.href = 'announcements.php?success=' + encodeURIComponent('All read announcements cleared.');
+            } else {
+                document.getElementById('rlabzConfirmDeleteModal').classList.remove('active');
+                if (typeof showAdminToast === 'function') {
+                    showAdminToast('error', 'Delete Failed', data.error || 'Could not clear read announcements.');
+                }
+            }
         }
-    } catch(e) { console.error(e); }
+    });
 }
 
 async function refreshSslCron() {

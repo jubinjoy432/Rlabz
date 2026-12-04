@@ -17,7 +17,7 @@
         media="print" onload="this.media='all'">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print"
         onload="this.media='all'">
-    <link rel="stylesheet" href="assets/css/styles.css?v=2.6">
+    <link rel="stylesheet" href="assets/css/styles.css?v=2.7">
 
 </head>
 
@@ -41,6 +41,16 @@
             </div>
         </div>
     </div>
+    <script>
+        // Early safeguard: guarantees preloader will dismiss even before full script loading completes
+        window._preloaderFallback = setTimeout(function() {
+            var p = document.getElementById('rlabz-preloader');
+            if (p && p.style.display !== 'none') {
+                p.classList.add('fade-out');
+                setTimeout(function() { p.style.display = 'none'; }, 600);
+            }
+        }, 3000);
+    </script>
     <!-- Premium Floating Navbar -->
     <nav class="premium-nav">
         <div class="nav-content">
@@ -2012,7 +2022,7 @@
                         contact us.</p>
                 </div>
 
-                <form class="contact-form-grid" id="contactForm" action="https://formsubmit.co/info@rlabz.in"
+                <form class="contact-form-grid" id="contactForm" action="https://formsubmit.co/rlabzresearch@rajagiri.edu"
                     method="POST">
                     <div class="form-row">
                         <div class="form-group">
@@ -2061,21 +2071,26 @@
                     <div class="info-list">
                         <div class="info-item">
                             <div class="info-icon">
-                                <i class="fa-solid fa-headset"></i>
+                                <i class="fa-solid fa-envelope"></i>
                             </div>
                             <div class="info-content">
-                                <span class="info-label">Phone:</span>
-                                <span class="info-value">+91 984 628 1188</span>
+                                <span class="info-label">Email:</span>
+                                <div class="copy-email-inline">
+                                    <a href="mailto:rlabzresearch@rajagiri.edu" class="info-value" style="text-decoration: none;">rlabzresearch@rajagiri.edu</a>
+                                    <button type="button" class="copy-email-btn" data-copy-email="rlabzresearch@rajagiri.edu" aria-label="Copy email address" title="Copy email address">
+                                        <i class="fa-regular fa-copy"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
                         <div class="info-item">
                             <div class="info-icon">
-                                <i class="fa-solid fa-envelope"></i>
+                                <i class="fa-brands fa-linkedin-in"></i>
                             </div>
                             <div class="info-content">
-                                <span class="info-label">Email:</span>
-                                <span class="info-value">info@rlabz.in</span>
+                                <span class="info-label">LinkedIn:</span>
+                                <a href="https://www.linkedin.com/company/rlabz/" target="_blank" rel="noopener noreferrer" class="info-value" style="text-decoration: none;">RLabZ LinkedIn Page</a>
                             </div>
                         </div>
 
@@ -2329,7 +2344,7 @@
                     <p>Let's collaborate to build something extraordinary. Our team is ready to bring your vision to
                         life.</p>
                 </div>
-                <a href="mailto:info@rlabz.in" class="footer-btn">
+                <a href="mailto:rlabzresearch@rajagiri.edu" class="footer-btn">
                     <span>Start a Project</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </a>
@@ -2375,11 +2390,16 @@
                     <ul class="contact-list">
                         <li>
                             <i class="fas fa-envelope"></i>
-                            <a href="mailto:hello@rlabz.in">info@rlabz.in</a>
+                            <div class="copy-email-inline">
+                                <a href="mailto:rlabzresearch@rajagiri.edu">rlabzresearch@rajagiri.edu</a>
+                                <button type="button" class="copy-email-btn" data-copy-email="rlabzresearch@rajagiri.edu" aria-label="Copy email address" title="Copy email address">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
                         </li>
                         <li>
-                            <i class="fas fa-phone"></i>
-                            <a href="tel:+919876543210">+91 984 628 1188</a>
+                            <i class="fab fa-linkedin-in"></i>
+                            <a href="https://www.linkedin.com/company/rlabz/" target="_blank" rel="noopener noreferrer">LinkedIn Page</a>
                         </li>
                         <li>
                             <i class="fas fa-map-marker-alt"></i>
@@ -2423,14 +2443,16 @@
 
 
     <script>
-        // Preloader Logic
-        window.addEventListener('load', () => {
-            const preloader = document.getElementById('rlabz-preloader');
-            const minimumDisplayTime = 750; // 0.75 seconds minimum 
+        // Robust Preloader Controller - defined immediately to avoid race conditions
+        (function () {
+            const minimumDisplayTime = 600; // Minimum smooth display time
             const startTime = performance.now();
+            let isHidden = false;
 
-            // This function hides the preloader but ensures the minimum time has elapsed
             window.hideRLabzPreloader = function () {
+                if (isHidden) return;
+                isHidden = true;
+                const preloader = document.getElementById('rlabz-preloader');
                 if (!preloader) return;
 
                 const elapsedTime = performance.now() - startTime;
@@ -2438,19 +2460,52 @@
 
                 setTimeout(() => {
                     preloader.classList.add('fade-out');
-                    // Remove from DOM after fade animation completes
                     setTimeout(() => {
                         preloader.style.display = 'none';
-                    }, 800);
+                    }, 600);
                 }, remainingTime);
             };
 
-            // If robot.js doesn't exist or fails, fallback to auto-hiding after 3 seconds total
+            // Event 1: Normal window load event
+            window.addEventListener('load', () => {
+                setTimeout(window.hideRLabzPreloader, 200);
+            });
+
+            // Event 2: DOMContentLoaded fallback (if load event is blocked by an asset)
+            document.addEventListener('DOMContentLoaded', () => {
+                setTimeout(window.hideRLabzPreloader, 1500);
+            });
+
+            // Event 3: Absolute maximum safety timeout (prevents infinite preloader under any circumstances)
             setTimeout(() => {
-                if (preloader && preloader.style.display !== 'none') {
-                    window.hideRLabzPreloader();
+                window.hideRLabzPreloader();
+            }, 2500);
+        })();
+        // Copy email buttons in Contact Section & Footer
+        document.addEventListener('click', async function (e) {
+            const btn = e.target.closest('.copy-email-btn');
+            if (!btn) return;
+            const email = btn.getAttribute('data-copy-email') || 'rlabzresearch@rajagiri.edu';
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(email);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = email;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
                 }
-            }, 1500);
+                btn.classList.add('copied');
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Copied</span>';
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.innerHTML = '<i class="fa-regular fa-copy"></i>';
+                }, 2000);
+            } catch (err) {}
         });
     </script>
 </body>

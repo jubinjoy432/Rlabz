@@ -848,3 +848,177 @@ body.dark-mode .admin-deadline-badge.badge-expired,
     color: #94a3b8 !important;
     border: 1px solid rgba(148, 163, 184, 0.3) !important;
 }
+
+/* Two-Section Public Listing, Top Brochure, Project Card & Gallery in Dark Mode */
+body.dark-mode .internships-section-title,
+[data-theme="dark"] .internships-section-title,
+body.dark-mode .id-project-title,
+[data-theme="dark"] .id-project-title,
+body.dark-mode .internships-current-empty-banner h3,
+[data-theme="dark"] .internships-current-empty-banner h3 {
+    color: #f8fafc !important;
+}
+
+body.dark-mode .internships-section-subtitle,
+[data-theme="dark"] .internships-section-subtitle,
+body.dark-mode .internships-section-kicker.past-kicker,
+[data-theme="dark"] .internships-section-kicker.past-kicker,
+body.dark-mode .internships-current-empty-banner p,
+[data-theme="dark"] .internships-current-empty-banner p,
+body.dark-mode .id-project-sublabel,
+[data-theme="dark"] .id-project-sublabel {
+    color: #94a3b8 !important;
+}
+
+body.dark-mode .internships-section-kicker,
+[data-theme="dark"] .internships-section-kicker,
+body.dark-mode .id-gallery-cat,
+[data-theme="dark"] .id-gallery-cat {
+    color: #38bdf8 !important;
+}
+
+body.dark-mode .internships-section-count-badge,
+[data-theme="dark"] .internships-section-count-badge {
+    background: rgba(56, 189, 248, 0.14) !important;
+    color: #38bdf8 !important;
+    border-color: rgba(56, 189, 248, 0.3) !important;
+}
+
+body.dark-mode .internships-section-count-badge.past-badge,
+[data-theme="dark"] .internships-section-count-badge.past-badge,
+body.dark-mode .ic-closed-badge,
+[data-theme="dark"] .ic-closed-badge,
+body.dark-mode .id-archived-pill,
+[data-theme="dark"] .id-archived-pill {
+    background: #1e293b !important;
+    color: #cbd5e1 !important;
+    border-color: #334155 !important;
+}
+
+body.dark-mode .internships-current-empty-banner,
+[data-theme="dark"] .internships-current-empty-banner {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode .past-opportunity-card,
+[data-theme="dark"] .past-opportunity-card {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+    border-color: #334155 !important;
+}
+
+body.dark-mode .id-brochure-card,
+[data-theme="dark"] .id-brochure-card {
+    background: #1e293b !important;
+    border-color: rgba(56, 189, 248, 0.3) !important;
+}
+
+body.dark-mode .id-brochure-header,
+[data-theme="dark"] .id-brochure-header {
+    border-bottom-color: #334155 !important;
+}
+
+body.dark-mode .id-brochure-btn,
+[data-theme="dark"] .id-brochure-btn {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+body.dark-mode .id-brochure-btn:hover,
+[data-theme="dark"] .id-brochure-btn:hover {
+    border-color: #38bdf8 !important;
+    color: #38bdf8 !important;
+}
+
+body.dark-mode .id-brochure-btn.primary,
+[data-theme="dark"] .id-brochure-btn.primary {
+    background: #0b72ce !important;
+    border-color: #0b72ce !important;
+    color: #ffffff !important;
+}
+
+body.dark-mode .id-pdf-preview-box,
+[data-theme="dark"] .id-pdf-preview-box,
+body.dark-mode .id-gallery-card,
+[data-theme="dark"] .id-gallery-card,
+body.dark-mode .id-hist-header-photo,
+[data-theme="dark"] .id-hist-header-photo {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+}
+
+body.dark-mode .id-gallery-caption,
+[data-theme="dark"] .id-gallery-caption,
+body.dark-mode .id-project-outcome-box,
+[data-theme="dark"] .id-project-outcome-box {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode .id-project-tech-chip,
+[data-theme="dark"] .id-project-tech-chip {
+    background: rgba(56, 189, 248, 0.14) !important;
+    color: #38bdf8 !important;
+    border-color: rgba(56, 189, 248, 0.3) !important;
+}
+
+body.dark-mode .id-project-outcome-box,
+[data-theme="dark"] .id-project-outcome-box {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(52, 211, 153, 0.3) !important;
+}
+
+/* =====================================================
+   DARK MODE SCROLLBARS
+   ===================================================== */
+html[data-theme="dark"],
+html.dark-mode,
+body.dark-mode,
+body.dark-mode *,
+[data-theme="dark"] * {
+    scrollbar-width: thin;
+    scrollbar-color: #334155 #0b1120;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar,
+html.dark-mode::-webkit-scrollbar,
+body.dark-mode::-webkit-scrollbar,
+body.dark-mode *::-webkit-scrollbar,
+[data-theme="dark"] *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-track,
+html.dark-mode::-webkit-scrollbar-track,
+body.dark-mode::-webkit-scrollbar-track,
+body.dark-mode *::-webkit-scrollbar-track,
+[data-theme="dark"] *::-webkit-scrollbar-track {
+    background: #0b1120;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-thumb,
+html.dark-mode::-webkit-scrollbar-thumb,
+body.dark-mode::-webkit-scrollbar-thumb,
+body.dark-mode *::-webkit-scrollbar-thumb,
+[data-theme="dark"] *::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 9999px;
+    border: 2px solid #0b1120;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-thumb:hover,
+html.dark-mode::-webkit-scrollbar-thumb:hover,
+body.dark-mode::-webkit-scrollbar-thumb:hover,
+body.dark-mode *::-webkit-scrollbar-thumb:hover,
+[data-theme="dark"] *::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-corner,
+body.dark-mode::-webkit-scrollbar-corner,
+body.dark-mode *::-webkit-scrollbar-corner,
+[data-theme="dark"] *::-webkit-scrollbar-corner {
+    background: #0b1120;
+}
