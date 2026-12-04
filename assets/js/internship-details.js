@@ -298,24 +298,29 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // 2. Brochure / Poster Placement & Rendering
-        // Current Internships: top below header (#cardPoster stays in place)
-        // Historical Internships: moved to bottom (#historicalBottomBrochureSlot) and titled "Original Internship Brochure"
+        // Current Internships: top of Main Column (#detailMainCol) before Overview
+        // Historical Internships: bottom of Main Column (#detailMainCol) as "Original Internship Brochure"
+        const mainCol = document.getElementById('detailMainCol');
         const cardPoster = document.getElementById('cardPoster');
         const posterCardTitle = document.getElementById('posterCardTitle');
-        const historicalBottomSlot = document.getElementById('historicalBottomBrochureSlot');
         const brochureActions = document.getElementById('brochureActions');
         const posterWrap = document.getElementById('posterPreviewWrap');
         const posterImg = document.getElementById('posterImg');
         const posterPdfWrap = document.getElementById('posterPdfWrap');
         const posterPdfFrame = document.getElementById('posterPdfFrame');
 
-        if (isPast && cardPoster && historicalBottomSlot) {
-            historicalBottomSlot.appendChild(cardPoster);
-            if (posterCardTitle) {
-                posterCardTitle.innerHTML = `<i class="fa-solid fa-file-image"></i> Original Internship Brochure`;
+        if (mainCol && cardPoster) {
+            if (isPast) {
+                mainCol.appendChild(cardPoster);
+                if (posterCardTitle) {
+                    posterCardTitle.innerHTML = `<i class="fa-solid fa-file-image"></i> Original Internship Brochure`;
+                }
+            } else {
+                mainCol.prepend(cardPoster);
+                if (posterCardTitle) {
+                    posterCardTitle.innerHTML = `<i class="fa-solid fa-file-image"></i> Official Announcement Poster / Brochure`;
+                }
             }
-        } else if (posterCardTitle) {
-            posterCardTitle.innerHTML = `<i class="fa-solid fa-file-image"></i> Official Announcement Poster / Brochure`;
         }
 
         if (item.poster_path) {
@@ -382,7 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Responsibilities
         const cardResp = document.getElementById('cardResponsibilities');
         if (item.responsibilities && item.responsibilities.trim().length > 0) {
-            document.getElementById('detailResponsibilities').textContent = item.responsibilities;
+            document.getElementById('detailResponsibilities').textContent = item.responsibilities.trim();
             cardResp.style.display = 'block';
         } else {
             cardResp.style.display = 'none';
@@ -391,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Requirements
         const cardReq = document.getElementById('cardRequirements');
         if (item.requirements && item.requirements.trim().length > 0) {
-            document.getElementById('detailRequirements').textContent = item.requirements;
+            document.getElementById('detailRequirements').textContent = item.requirements.trim();
             cardReq.style.display = 'block';
         } else {
             cardReq.style.display = 'none';
@@ -400,7 +405,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Eligibility
         const cardElig = document.getElementById('cardEligibility');
         if (item.eligibility && item.eligibility.trim().length > 0) {
-            document.getElementById('detailEligibility').textContent = item.eligibility;
+            document.getElementById('detailEligibility').textContent = item.eligibility.trim();
             cardElig.style.display = 'block';
         } else {
             cardElig.style.display = 'none';

@@ -13,9 +13,9 @@
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@300;500;700&family=Inter:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="../assets/css/styles.css?v=2.5">
-    <link rel="stylesheet" href="../assets/css/internships.css?v=1.4">
-    <link rel="stylesheet" href="../assets/css/dark-theme.css?v=1.6">
+    <link rel="stylesheet" href="../assets/css/styles.css?v=2.8">
+    <link rel="stylesheet" href="../assets/css/internships.css?v=1.7">
+    <link rel="stylesheet" href="../assets/css/dark-theme.css?v=1.7">
     <script src="../assets/js/theme.js"></script>
 </head>
 
@@ -119,34 +119,34 @@
                 </div>
             </div>
 
-            <!-- Prominent Full-Width Official Brochure / Poster Card (Below Header on Current, Bottom Slot on History) -->
-            <div class="id-card id-brochure-card" id="cardPoster" style="display: none;">
-                <div class="id-brochure-header">
-                    <h3 class="id-card-title" id="posterCardTitle">
-                        <i class="fa-solid fa-file-image"></i> Official Announcement Poster / Brochure
-                    </h3>
-                    <div class="id-brochure-actions" id="brochureActions"></div>
-                </div>
-
-                <!-- Image Poster View -->
-                <div class="id-poster-preview-wrap" id="posterPreviewWrap" style="display: none;">
-                    <img src="" alt="Internship Announcement Poster" id="posterImg">
-                    <div class="id-poster-overlay">
-                        <i class="fa-solid fa-magnifying-glass-plus"></i> Click to view full brochure
-                    </div>
-                </div>
-
-                <!-- PDF Brochure View -->
-                <div class="id-pdf-preview-box" id="posterPdfWrap" style="display: none;">
-                    <iframe src="" title="Official Internship Brochure PDF" class="id-pdf-embed-frame" id="posterPdfFrame"></iframe>
-                </div>
-            </div>
-
-            <!-- Two-Column Layout -->
+            <!-- Two-Column Layout (Consistent across Current & Historical Details) -->
             <div class="id-content-grid">
 
                 <!-- Main Column -->
-                <div class="id-main-col">
+                <div class="id-main-col" id="detailMainCol">
+
+                    <!-- Official Brochure / Poster Card (Top of Main Col on Current, Bottom of Main Col on History) -->
+                    <div class="id-card id-brochure-card" id="cardPoster" style="display: none;">
+                        <div class="id-brochure-header">
+                            <h3 class="id-card-title" id="posterCardTitle">
+                                <i class="fa-solid fa-file-image"></i> Official Announcement Poster / Brochure
+                            </h3>
+                            <div class="id-brochure-actions" id="brochureActions"></div>
+                        </div>
+
+                        <!-- Image Poster View -->
+                        <div class="id-poster-preview-wrap" id="posterPreviewWrap" style="display: none;">
+                            <img src="" alt="Internship Announcement Poster" id="posterImg">
+                            <div class="id-poster-overlay">
+                                <i class="fa-solid fa-magnifying-glass-plus"></i> Click to expand
+                            </div>
+                        </div>
+
+                        <!-- PDF Brochure View -->
+                        <div class="id-pdf-preview-box" id="posterPdfWrap" style="display: none;">
+                            <iframe src="" title="Official Internship Brochure PDF" class="id-pdf-embed-frame" id="posterPdfFrame"></iframe>
+                        </div>
+                    </div>
 
                     <!-- Description Card -->
                     <div class="id-card" id="cardDescription">
@@ -278,9 +278,6 @@
 
             </div>
 
-            <!-- Optional Bottom Brochure Slot for Historical Internships -->
-            <div id="historicalBottomBrochureSlot"></div>
-
         </div>
 
         <!-- Error State (when not found or expired) -->
@@ -315,7 +312,7 @@
     </div>
 
     <!-- Details Page Logic -->
-    <script src="../assets/js/internship-details.js?v=1.4"></script>
+    <script src="../assets/js/internship-details.js?v=1.6"></script>
 </body>
 
 </html>

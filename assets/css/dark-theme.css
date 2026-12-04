@@ -939,6 +939,8 @@ body.dark-mode .id-brochure-btn.primary,
     color: #ffffff !important;
 }
 
+body.dark-mode .id-poster-preview-wrap,
+[data-theme="dark"] .id-poster-preview-wrap,
 body.dark-mode .id-pdf-preview-box,
 [data-theme="dark"] .id-pdf-preview-box,
 body.dark-mode .id-gallery-card,

@@ -304,7 +304,7 @@ body {
 
 /* Clever trick: when another tab is hovered, make the old active tab dark again */
 .nav-links-container:hover .nav-link.active:not(:hover) {
-    color: #1a362d;
+    color: #1a362d !important;
 }
 .nav-links-container.pill-ready:hover .nav-link.active:not(:hover) {
     background: transparent;
