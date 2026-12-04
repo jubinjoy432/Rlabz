@@ -17,6 +17,10 @@
     if (window.RLABZ_PROJECTS && window.RLABZ_PROJECTS.length > 0 && !initialized) {
         initialized = true;
         init();
+    } else {
+        setTimeout(() => {
+            if (!initialized) hideLoader();
+        }, 3000);
     }
 
     function init() {
@@ -39,12 +43,13 @@
     }
 
     function hideLoader() {
-        const loader = document.getElementById('pdPageLoader');
+        const loader = document.getElementById('rlabz-preloader') || document.getElementById('pdPageLoader');
         if (!loader) return;
         if (typeof window.hideRLabZSectionLoader === 'function') {
             window.hideRLabZSectionLoader(loader);
         } else {
-            loader.classList.add('loaded');
+            loader.classList.add('fade-out');
+            setTimeout(() => { loader.style.display = 'none'; }, 600);
         }
     }
 

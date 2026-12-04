@@ -3543,73 +3543,7 @@ body.dark-mode .theme-switch-toggle,
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45) !important;
 }
 
-/* ===================================================
-   Animated Sliding Text Loader ("LOADING")
-   Used for Projects and Internships sections
-   =================================================== */
-.rlabz-text-loader {
-    position: relative;
-    width: min(600px, 92vw);
-    height: 36px;
-    overflow: visible;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-    cursor: default;
-}
-
-.rlabz-text-loader div {
-    position: absolute;
-    top: 0;
-    width: 20px;
-    height: 36px;
-    line-height: 36px;
-    text-align: center;
-    opacity: 0;
-    font-family: 'Space Grotesk', Helvetica, Arial, sans-serif;
-    font-size: 1.35rem;
-    font-weight: 700;
-    animation: rlabzLoadMove 2s linear infinite;
-    transform: rotate(180deg);
-    color: #0b72ce;
-}
-
-body.dark-mode .rlabz-text-loader div,
-[data-theme="dark"] .rlabz-text-loader div {
-    color: #35C4F0;
-}
-
-.rlabz-text-loader div:nth-child(2) { animation-delay: 0.2s; }
-.rlabz-text-loader div:nth-child(3) { animation-delay: 0.4s; }
-.rlabz-text-loader div:nth-child(4) { animation-delay: 0.6s; }
-.rlabz-text-loader div:nth-child(5) { animation-delay: 0.8s; }
-.rlabz-text-loader div:nth-child(6) { animation-delay: 1s; }
-.rlabz-text-loader div:nth-child(7) { animation-delay: 1.2s; }
-
-@keyframes rlabzLoadMove {
-    0% {
-        left: 0;
-        opacity: 0;
-    }
-    35% {
-        left: 41%;
-        transform: rotate(0deg);
-        opacity: 1;
-    }
-    65% {
-        left: 59%;
-        transform: rotate(0deg);
-        opacity: 1;
-    }
-    100% {
-        left: 100%;
-        transform: rotate(-180deg);
-        opacity: 0;
-    }
-}
-
-/* Page Loader Overlays for Projects & Internships */
+/* Page Loader Overlays fallback selector */
 .internships-loader,
 .pd-page-loader,
 .projects-loader {
@@ -3618,27 +3552,21 @@ body.dark-mode .rlabz-text-loader div,
     left: 0;
     width: 100%;
     height: 100%;
-    background: #ffffff;
+    background: radial-gradient(circle at 50% 50%, #27A3FF 0%, #022c5e 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 9999;
-    transition: opacity 0.35s ease, visibility 0.35s ease;
+    z-index: 99999;
+    transition: opacity 0.6s ease-in-out, visibility 0.6s ease-in-out;
 }
 
-.projects-loader.loaded {
+.projects-loader.loaded,
+.internships-loader.fade-out,
+.pd-page-loader.fade-out,
+.projects-loader.fade-out {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-}
-
-body.dark-mode .internships-loader,
-[data-theme="dark"] .internships-loader,
-body.dark-mode .pd-page-loader,
-[data-theme="dark"] .pd-page-loader,
-body.dark-mode .projects-loader,
-[data-theme="dark"] .projects-loader {
-    background: #0b1120 !important;
 }
 
 @media (max-width: 768px) {
@@ -8411,12 +8339,12 @@ html.lenis body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: radial-gradient(circle at 50% 50%, var(--primary-blue) 0%, #022c5e 100%);
+    background: radial-gradient(circle at 50% 50%, #27A3FF 0%, #022c5e 100%);
     z-index: 99999;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: opacity 0.8s ease-in-out, visibility 0.8s ease-in-out;
+    transition: opacity 0.6s ease-in-out, visibility 0.6s ease-in-out;
 }
 
 /* Subtle pulsing background glow */
@@ -8433,6 +8361,7 @@ html.lenis body {
 .rlabz-preloader.fade-out {
     opacity: 0;
     visibility: hidden;
+    pointer-events: none;
 }
 
 .preloader-content {

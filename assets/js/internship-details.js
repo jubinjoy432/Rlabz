@@ -6,7 +6,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-    const loader = document.getElementById('internshipsLoader');
+    const loader = document.getElementById('rlabz-preloader') || document.getElementById('internshipsLoader');
     const container = document.getElementById('detailContentContainer');
     const errorState = document.getElementById('detailErrorState');
 
@@ -114,8 +114,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typeof window.hideRLabZSectionLoader === 'function') {
                 window.hideRLabZSectionLoader(loader);
             } else {
-                loader.style.opacity = '0';
-                setTimeout(() => { loader.style.display = 'none'; }, 200);
+                loader.classList.add('fade-out');
+                setTimeout(() => { loader.style.display = 'none'; }, 600);
             }
         }
         if (container) container.style.display = 'none';
@@ -142,8 +142,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (typeof window.hideRLabZSectionLoader === 'function') {
                     window.hideRLabZSectionLoader(loader);
                 } else {
-                    loader.style.opacity = '0';
-                    setTimeout(() => { loader.style.display = 'none'; }, 200);
+                    loader.classList.add('fade-out');
+                    setTimeout(() => { loader.style.display = 'none'; }, 600);
                 }
             }
         }

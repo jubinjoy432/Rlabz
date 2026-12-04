@@ -5,7 +5,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-    const loader = document.getElementById('internshipsLoader');
+    const loader = document.getElementById('rlabz-preloader') || document.getElementById('internshipsLoader');
     const currentSection = document.getElementById('currentOpportunitiesSection');
     const grid = document.getElementById('internshipsGrid');
     const currentEmptyBanner = document.getElementById('currentEmptyBanner');
@@ -432,8 +432,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (typeof window.hideRLabZSectionLoader === 'function') {
                     window.hideRLabZSectionLoader(loader);
                 } else {
-                    loader.style.opacity = '0';
-                    setTimeout(() => { loader.style.display = 'none'; }, 250);
+                    loader.classList.add('fade-out');
+                    setTimeout(() => { loader.style.display = 'none'; }, 600);
                 }
             }
         }

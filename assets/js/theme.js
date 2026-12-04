@@ -223,19 +223,20 @@
         if (!loader || loader.dataset.hiding) return;
         loader.dataset.hiding = '1';
 
+        const applyHide = () => {
+            loader.classList.add('fade-out');
+            loader.classList.add('loaded');
+            setTimeout(() => { loader.style.display = 'none'; }, 600);
+        };
+
         const params = new URLSearchParams(window.location.search);
         const previewVal = params.get('preview_loader');
 
         if (previewVal === 'hold' || previewVal === 'true') {
-            const release = () => {
-                loader.classList.add('loaded');
-                loader.style.opacity = '0';
-                setTimeout(() => { loader.style.display = 'none'; }, 350);
-            };
             loader.title = 'Click or press Escape to close loader preview';
-            loader.addEventListener('click', release, { once: true });
+            loader.addEventListener('click', applyHide, { once: true });
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') release();
+                if (e.key === 'Escape') applyHide();
             }, { once: true });
             return;
         }
@@ -246,17 +247,11 @@
         const waitMs = Math.max(0, minMs - elapsed);
 
         if (waitMs === 0) {
-            loader.classList.add('loaded');
-            loader.style.opacity = '0';
-            setTimeout(() => { loader.style.display = 'none'; }, 350);
+            applyHide();
             return;
         }
 
-        setTimeout(() => {
-            loader.classList.add('loaded');
-            loader.style.opacity = '0';
-            setTimeout(() => { loader.style.display = 'none'; }, 350);
-        }, waitMs);
+        setTimeout(applyHide, waitMs);
     }
 
     // Global helper

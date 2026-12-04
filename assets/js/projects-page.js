@@ -27,15 +27,15 @@
     const pgPrev = document.getElementById('pgPrev');
     const pgNext = document.getElementById('pgNext');
     const pgPageNumbers = document.getElementById('pgPageNumbers');
-    const projectsLoader = document.getElementById('projectsLoader');
+    const projectsLoader = document.getElementById('rlabz-preloader') || document.getElementById('projectsLoader');
 
     function hideProjectsLoader() {
         if (!projectsLoader) return;
         if (typeof window.hideRLabZSectionLoader === 'function') {
             window.hideRLabZSectionLoader(projectsLoader);
         } else {
-            projectsLoader.classList.add('loaded');
-            setTimeout(() => { projectsLoader.style.display = 'none'; }, 350);
+            projectsLoader.classList.add('fade-out');
+            setTimeout(() => { projectsLoader.style.display = 'none'; }, 600);
         }
     }
 
