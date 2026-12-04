@@ -217,9 +217,52 @@
         });
     }
 
+    window.__rlabzLoaderStart = performance.now();
+
+    function hideSectionLoader(loader) {
+        if (!loader || loader.dataset.hiding) return;
+        loader.dataset.hiding = '1';
+
+        const params = new URLSearchParams(window.location.search);
+        const previewVal = params.get('preview_loader');
+
+        if (previewVal === 'hold' || previewVal === 'true') {
+            const release = () => {
+                loader.classList.add('loaded');
+                loader.style.opacity = '0';
+                setTimeout(() => { loader.style.display = 'none'; }, 350);
+            };
+            loader.title = 'Click or press Escape to close loader preview';
+            loader.addEventListener('click', release, { once: true });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') release();
+            }, { once: true });
+            return;
+        }
+
+        const customSec = previewVal ? parseFloat(previewVal) : NaN;
+        const minMs = (!isNaN(customSec) && customSec > 0) ? (customSec * 1000) : 0;
+        const elapsed = performance.now() - (window.__rlabzLoaderStart || 0);
+        const waitMs = Math.max(0, minMs - elapsed);
+
+        if (waitMs === 0) {
+            loader.classList.add('loaded');
+            loader.style.opacity = '0';
+            setTimeout(() => { loader.style.display = 'none'; }, 350);
+            return;
+        }
+
+        setTimeout(() => {
+            loader.classList.add('loaded');
+            loader.style.opacity = '0';
+            setTimeout(() => { loader.style.display = 'none'; }, 350);
+        }, waitMs);
+    }
+
     // Global helper
     window.toggleRLabZTheme = toggleTheme;
     window.applyRLabZTheme = applyTheme;
     window.initUniversalNavbar = initUniversalNavbar;
     window.initBackToTop = initBackToTop;
+    window.hideRLabZSectionLoader = hideSectionLoader;
 })();

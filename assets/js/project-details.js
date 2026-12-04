@@ -40,7 +40,10 @@
 
     function hideLoader() {
         const loader = document.getElementById('pdPageLoader');
-        if (loader) {
+        if (!loader) return;
+        if (typeof window.hideRLabZSectionLoader === 'function') {
+            window.hideRLabZSectionLoader(loader);
+        } else {
             loader.classList.add('loaded');
         }
     }

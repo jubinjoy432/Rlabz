@@ -429,8 +429,12 @@ document.addEventListener('DOMContentLoaded', () => {
             emptyState.style.display = 'block';
         } finally {
             if (loader) {
-                loader.style.opacity = '0';
-                setTimeout(() => { loader.style.display = 'none'; }, 250);
+                if (typeof window.hideRLabZSectionLoader === 'function') {
+                    window.hideRLabZSectionLoader(loader);
+                } else {
+                    loader.style.opacity = '0';
+                    setTimeout(() => { loader.style.display = 'none'; }, 250);
+                }
             }
         }
     }

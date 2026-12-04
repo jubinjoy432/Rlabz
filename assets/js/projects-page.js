@@ -27,6 +27,17 @@
     const pgPrev = document.getElementById('pgPrev');
     const pgNext = document.getElementById('pgNext');
     const pgPageNumbers = document.getElementById('pgPageNumbers');
+    const projectsLoader = document.getElementById('projectsLoader');
+
+    function hideProjectsLoader() {
+        if (!projectsLoader) return;
+        if (typeof window.hideRLabZSectionLoader === 'function') {
+            window.hideRLabZSectionLoader(projectsLoader);
+        } else {
+            projectsLoader.classList.add('loaded');
+            setTimeout(() => { projectsLoader.style.display = 'none'; }, 350);
+        }
+    }
 
     // Initialize when data is ready
     let initialized = false;
@@ -35,10 +46,14 @@
             initialized = true;
             init();
         }
+        hideProjectsLoader();
     });
     if (window.RLABZ_PROJECTS && window.RLABZ_PROJECTS.length > 0 && !initialized) {
         initialized = true;
         init();
+        hideProjectsLoader();
+    } else {
+        setTimeout(hideProjectsLoader, 2500);
     }
 
     function init() {

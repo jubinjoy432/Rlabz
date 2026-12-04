@@ -111,8 +111,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function showError() {
         if (loader) {
-            loader.style.opacity = '0';
-            setTimeout(() => { loader.style.display = 'none'; }, 200);
+            if (typeof window.hideRLabZSectionLoader === 'function') {
+                window.hideRLabZSectionLoader(loader);
+            } else {
+                loader.style.opacity = '0';
+                setTimeout(() => { loader.style.display = 'none'; }, 200);
+            }
         }
         if (container) container.style.display = 'none';
         if (errorState) errorState.style.display = 'block';
@@ -135,8 +139,12 @@ document.addEventListener('DOMContentLoaded', () => {
             showError();
         } finally {
             if (loader) {
-                loader.style.opacity = '0';
-                setTimeout(() => { loader.style.display = 'none'; }, 200);
+                if (typeof window.hideRLabZSectionLoader === 'function') {
+                    window.hideRLabZSectionLoader(loader);
+                } else {
+                    loader.style.opacity = '0';
+                    setTimeout(() => { loader.style.display = 'none'; }, 200);
+                }
             }
         }
     }
