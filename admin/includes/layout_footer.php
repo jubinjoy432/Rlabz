@@ -156,11 +156,24 @@
             let pendingDeleteCallback = null;
             let isDeletingNow = false;
 
+            function forceCloseConfirmModal() {
+                isDeletingNow = false;
+                pendingDeleteCallback = null;
+                if (confirmOkBtn) {
+                    confirmOkBtn.disabled = false;
+                    confirmOkBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> <span>Confirm Delete</span>';
+                }
+                if (confirmCancelBtn) confirmCancelBtn.disabled = false;
+                if (confirmBackdrop) confirmBackdrop.classList.remove('active');
+            }
+
             function closeConfirmModal() {
                 if (isDeletingNow) return;
-                if (confirmBackdrop) confirmBackdrop.classList.remove('active');
-                pendingDeleteCallback = null;
+                forceCloseConfirmModal();
             }
+
+            window.rlabzCloseConfirmDelete = forceCloseConfirmModal;
+            window.addEventListener('pageshow', forceCloseConfirmModal);
 
             window.rlabzConfirmDelete = function(options) {
                 const opts = options || {};
@@ -222,11 +235,7 @@
                             showAdminToast('error', 'Delete Failed', (err && err.message) ? err.message : 'An unexpected error occurred.');
                         }
                     } finally {
-                        isDeletingNow = false;
-                        confirmOkBtn.disabled = false;
-                        if (confirmCancelBtn) confirmCancelBtn.disabled = false;
-                        confirmOkBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> <span>Confirm Delete</span>';
-                        closeConfirmModal();
+                        forceCloseConfirmModal();
                     }
                 });
             }

@@ -485,6 +485,6 @@ require_once '../includes/layout_header.php';
     </form>
 </div>
 
-<script src="../assets/js/internship_form_validation.js?v=1.2"></script>
+<script src="../assets/js/internship_form_validation.js?v=1.3"></script>
 
 <?php require_once '../includes/layout_footer.php'; ?>

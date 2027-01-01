@@ -1,6 +1,10 @@
 <?php
 // admin/includes/layout_header.php
 date_default_timezone_set('Asia/Kolkata');
+if (!headers_sent()) {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+}
 $currentPage = basename($_SERVER['PHP_SELF']);
 // Determine path offset based on current location
 $isRootAdmin = (basename(dirname($_SERVER['PHP_SELF'])) === 'admin');

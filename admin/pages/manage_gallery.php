@@ -444,7 +444,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     fd.append('id', item.id);
                     const res = await fetch(API_URL, { method: 'POST', body: fd });
                     const data = await res.json();
-                    document.getElementById('rlabzConfirmDeleteModal').classList.remove('active');
+                    if (typeof window.rlabzCloseConfirmDelete === 'function') window.rlabzCloseConfirmDelete();
+                    else document.getElementById('rlabzConfirmDeleteModal')?.classList.remove('active');
                     if (data.success) {
                         if (typeof showAdminToast === 'function') showAdminToast('success', 'Image Removed', data.message);
                         await loadGallery();

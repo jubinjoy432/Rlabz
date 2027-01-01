@@ -552,7 +552,8 @@ require_once 'includes/layout_header.php';
                     if (fileInp) fileInp.value = '';
                 }
                 if (box) box.remove();
-                document.getElementById('rlabzConfirmDeleteModal').classList.remove('active');
+                if (typeof window.rlabzCloseConfirmDelete === 'function') window.rlabzCloseConfirmDelete();
+                else document.getElementById('rlabzConfirmDeleteModal')?.classList.remove('active');
                 if (typeof showAdminToast === 'function') {
                     showAdminToast('success', 'Photo Removed', 'Photo cleared. Click Save Changes to update the project.');
                 }
@@ -576,7 +577,8 @@ require_once 'includes/layout_header.php';
                 input.name = 'delete_thumbnail';
                 input.value = '1';
                 btn.parentElement.appendChild(input);
-                document.getElementById('rlabzConfirmDeleteModal').classList.remove('active');
+                if (typeof window.rlabzCloseConfirmDelete === 'function') window.rlabzCloseConfirmDelete();
+                else document.getElementById('rlabzConfirmDeleteModal')?.classList.remove('active');
                 if (typeof showAdminToast === 'function') {
                     showAdminToast('success', 'Marked for Removal', 'Thumbnail marked for deletion. Click Save Changes to apply.');
                 }
@@ -598,7 +600,8 @@ require_once 'includes/layout_header.php';
                 input.name = 'delete_screenshots[]';
                 input.value = ssId;
                 btn.parentElement.appendChild(input);
-                document.getElementById('rlabzConfirmDeleteModal').classList.remove('active');
+                if (typeof window.rlabzCloseConfirmDelete === 'function') window.rlabzCloseConfirmDelete();
+                else document.getElementById('rlabzConfirmDeleteModal')?.classList.remove('active');
                 if (typeof showAdminToast === 'function') {
                     showAdminToast('success', 'Marked for Removal', 'Screenshot marked for deletion. Click Save Changes to apply.');
                 }

@@ -314,7 +314,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     body: formData
                 });
                 const data = await res.json();
-                document.getElementById('rlabzConfirmDeleteModal').classList.remove('active');
+                if (typeof window.rlabzCloseConfirmDelete === 'function') window.rlabzCloseConfirmDelete();
+                else document.getElementById('rlabzConfirmDeleteModal')?.classList.remove('active');
                 if (data.success) {
                     if (typeof showAdminToast === 'function') {
                         showAdminToast('success', 'Deleted', `User "${username}" deleted successfully.`);

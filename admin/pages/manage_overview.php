@@ -383,7 +383,7 @@ function bindBranchEvents() {
                         if (!data.success) {
                             throw new Error(data.message || 'Could not remove image.');
                         }
-                        document.getElementById('rlabzConfirmDeleteModal')?.classList.remove('active');
+                        if (typeof window.rlabzCloseConfirmDelete === 'function') window.rlabzCloseConfirmDelete();
                         showAdminToast('success', 'Image Removed', data.message);
                         await loadIntroAndBranches();
                     }
@@ -409,7 +409,7 @@ function bindBranchEvents() {
                     if (!data.success) {
                         throw new Error(data.message || 'Could not delete phase.');
                     }
-                    document.getElementById('rlabzConfirmDeleteModal')?.classList.remove('active');
+                    if (typeof window.rlabzCloseConfirmDelete === 'function') window.rlabzCloseConfirmDelete();
                     showAdminToast('success', 'Deleted', data.message);
                     await loadIntroAndBranches();
                 }

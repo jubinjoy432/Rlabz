@@ -411,10 +411,11 @@ async function deleteAnnouncement(id) {
         onConfirm: async function() {
             const res = await fetch(`../api/mark_announcement_read.php?id=${id}&action=delete`);
             const data = await res.json();
+            if (typeof window.rlabzCloseConfirmDelete === 'function') window.rlabzCloseConfirmDelete();
+            else document.getElementById('rlabzConfirmDeleteModal')?.classList.remove('active');
             if (data.success) {
                 window.location.href = 'announcements.php?success=' + encodeURIComponent('Announcement deleted successfully.');
             } else {
-                document.getElementById('rlabzConfirmDeleteModal').classList.remove('active');
                 if (typeof showAdminToast === 'function') {
                     showAdminToast('error', 'Delete Failed', data.error || 'Could not delete announcement.');
                 }
@@ -442,10 +443,11 @@ async function clearReadAnnouncements() {
         onConfirm: async function() {
             const res = await fetch(`../api/mark_announcement_read.php?action=delete_read`);
             const data = await res.json();
+            if (typeof window.rlabzCloseConfirmDelete === 'function') window.rlabzCloseConfirmDelete();
+            else document.getElementById('rlabzConfirmDeleteModal')?.classList.remove('active');
             if (data.success) {
                 window.location.href = 'announcements.php?success=' + encodeURIComponent('All read announcements cleared.');
             } else {
-                document.getElementById('rlabzConfirmDeleteModal').classList.remove('active');
                 if (typeof showAdminToast === 'function') {
                     showAdminToast('error', 'Delete Failed', data.error || 'Could not clear read announcements.');
                 }

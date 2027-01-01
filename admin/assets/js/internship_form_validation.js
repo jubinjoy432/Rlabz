@@ -332,7 +332,8 @@
                         warningNote: 'This photo has not been uploaded yet and will be discarded.',
                         onConfirm: function () {
                             row.remove();
-                            document.getElementById('rlabzConfirmDeleteModal').classList.remove('active');
+                            if (typeof window.rlabzCloseConfirmDelete === 'function') window.rlabzCloseConfirmDelete();
+                            else document.getElementById('rlabzConfirmDeleteModal')?.classList.remove('active');
                         }
                     });
                 } else {
@@ -360,8 +361,8 @@
                 body: fd
             });
             const data = await res.json();
-            const backdrop = document.getElementById('rlabzConfirmDeleteModal');
-            if (backdrop) backdrop.classList.remove('active');
+            if (typeof window.rlabzCloseConfirmDelete === 'function') window.rlabzCloseConfirmDelete();
+            else document.getElementById('rlabzConfirmDeleteModal')?.classList.remove('active');
 
             if (data.success) {
                 if (card) card.remove();
@@ -737,8 +738,8 @@
                     confirmLabel: 'Confirm Remove',
                     onConfirm: function () {
                         cb.checked = true;
-                        const backdrop = document.getElementById('rlabzConfirmDeleteModal');
-                        if (backdrop) backdrop.classList.remove('active');
+                        if (typeof window.rlabzCloseConfirmDelete === 'function') window.rlabzCloseConfirmDelete();
+                        else document.getElementById('rlabzConfirmDeleteModal')?.classList.remove('active');
                     }
                 });
             });

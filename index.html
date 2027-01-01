@@ -1978,7 +1978,7 @@
                      * (max ±50px), so it drifts upward faster = 3D depth.
                      */
                     const progress = (viewH - rect.top) / (viewH + rect.height);
-                    const shiftPx = (progress - 0.5) * -100; /* negative = slide up faster */
+                    const shiftPx = (progress - 0.5) * -48; /* gentle depth parallax without clipping under navbar */
                     client_form_parallaxEl.style.transform = `translateY(${shiftPx}px)`;
                 });
             }
@@ -2438,7 +2438,7 @@
     <script src="assets/js/gallery.js?v=1.0"></script>
     <script src="assets/js/internship-announcement.js?v=1.0"></script>
     <script src="assets/js/overview-branches.js?v=1.4"></script>
-    <script src="assets/js/nav-top-fade.js?v=1.1"></script>
+    <script src="assets/js/nav-top-fade.js?v=1.2"></script>
 
 
 
