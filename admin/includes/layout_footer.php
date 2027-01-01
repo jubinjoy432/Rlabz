@@ -218,13 +218,15 @@
                     try {
                         await pendingDeleteCallback();
                     } catch (err) {
+                        if (typeof showAdminToast === 'function') {
+                            showAdminToast('error', 'Delete Failed', (err && err.message) ? err.message : 'An unexpected error occurred.');
+                        }
+                    } finally {
                         isDeletingNow = false;
                         confirmOkBtn.disabled = false;
                         if (confirmCancelBtn) confirmCancelBtn.disabled = false;
                         confirmOkBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> <span>Confirm Delete</span>';
-                        if (typeof showAdminToast === 'function') {
-                            showAdminToast('error', 'Delete Failed', 'An unexpected error occurred.');
-                        }
+                        closeConfirmModal();
                     }
                 });
             }

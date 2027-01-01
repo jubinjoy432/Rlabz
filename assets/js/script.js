@@ -33,6 +33,21 @@ if (typeof Lenis !== 'undefined') {
         window.isMobileLenisKilled = true;
     }
 
+    window.getAnchorScrollTargetY = function (href, targetElement, applyNavOffset) {
+        if (href === '#what-we-do' && window.rlabzBentoScrollTrigger) {
+            const st = window.rlabzBentoScrollTrigger;
+            if (typeof st.start === 'number' && typeof st.end === 'number' && st.end > st.start) {
+                return Math.round(st.start + (st.end - st.start) * 0.96);
+            }
+        }
+        if (!targetElement) return 0;
+        const rectTop = targetElement.getBoundingClientRect().top + window.scrollY;
+        if (!applyNavOffset) return rectTop;
+        const nav = document.querySelector('.premium-nav');
+        const navOffset = nav ? nav.offsetHeight + 12 : 0;
+        return Math.max(0, rectTop - navOffset);
+    };
+
     // Smooth scroll for nav anchor links using Lenis instead of CSS scroll-behavior
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
@@ -46,7 +61,7 @@ if (typeof Lenis !== 'undefined') {
                 } else {
                     const target = document.querySelector(href);
                     if (target) {
-                        const top = target.getBoundingClientRect().top + window.scrollY;
+                        const top = window.getAnchorScrollTargetY(href, target, false);
                         window.scrollTo({ top, behavior: 'smooth' });
                     }
                 }
@@ -56,7 +71,8 @@ if (typeof Lenis !== 'undefined') {
                 } else {
                     const target = document.querySelector(href);
                     if (target) {
-                        lenis.scrollTo(target);
+                        const top = window.getAnchorScrollTargetY(href, target, false);
+                        lenis.scrollTo(top);
                     }
                 }
             }
@@ -816,6 +832,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
             });
+
+            window.rlabzBentoScrollTrigger = tl.scrollTrigger;
+            if (window.location.hash === '#what-we-do') {
+                setTimeout(() => {
+                    if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+                    const st = window.rlabzBentoScrollTrigger;
+                    if (st && st.end > st.start) {
+                        const y = Math.round(st.start + (st.end - st.start) * 0.96);
+                        if (window.lenis && !window.isMobileLenisKilled) {
+                            window.lenis.scrollTo(y, { immediate: true });
+                        } else {
+                            window.scrollTo({ top: y, behavior: 'instant' });
+                        }
+                    }
+                }, 120);
+            }
 
             // 1. Center text shrinks down to standard size
             tl.to(centerDefault, {
@@ -2174,9 +2206,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
             e.preventDefault();
 
-            const nav = document.querySelector('.premium-nav');
-            const navOffset = nav ? nav.offsetHeight + 12 : 0;
-            lenis.scrollTo(targetElement, { offset: -navOffset });
+            if (typeof window.getAnchorScrollTargetY === 'function') {
+                const top = window.getAnchorScrollTargetY(target, targetElement, target !== '#what-we-do');
+                lenis.scrollTo(top);
+            } else {
+                const nav = document.querySelector('.premium-nav');
+                const navOffset = nav ? nav.offsetHeight + 12 : 0;
+                lenis.scrollTo(targetElement, { offset: -navOffset });
+            }
         });
     });
 
@@ -2957,7 +2994,7 @@ function buildDynamicTimeline() {
         const endX = currentX - 260;
         const newWidth = endX + 150; // Tighter padding at the end
         scrollContent.style.width = `${newWidth}px`;
-        
+
         svgs.forEach(svg => {
             svg.setAttribute('viewBox', `0 0 ${newWidth} 520`);
             svg.style.width = `${newWidth}px`;
@@ -2988,7 +3025,7 @@ function buildDynamicTimeline() {
 
         const path1 = document.querySelector('#road-path');
         if (path1) path1.setAttribute('d', d);
-        
+
         // Also update the ghost track in the HTML to match
         const pathBase = document.querySelector('#road-path-base');
         if (pathBase) pathBase.setAttribute('d', d);
@@ -3112,7 +3149,7 @@ function initCurvedTimeline() {
                     if (nodeLeft < currentLeft + containerWidth + 120) {
                         if (!node.classList.contains('revealed')) {
                             node.classList.add('revealed');
-                            gsap.fromTo(node, 
+                            gsap.fromTo(node,
                                 { scale: 0.85, opacity: 0 },
                                 { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(1.7)', delay: (index % 3) * 0.05 }
                             );
@@ -3127,7 +3164,7 @@ function initCurvedTimeline() {
                         if (!card.classList.contains('revealed')) {
                             card.classList.add('revealed');
                             const isTop = card.classList.contains('card-top');
-                            gsap.fromTo(card, 
+                            gsap.fromTo(card,
                                 { y: isTop ? -20 : 20, opacity: 0 },
                                 { y: 0, opacity: 1, duration: 0.8, ease: 'back.out(1.4)', delay: (index % 3) * 0.1 }
                             );

@@ -324,7 +324,7 @@ body {
     pointer-events: none;
 }
 
-.nav-actions > * {
+.nav-actions>* {
     pointer-events: auto;
 }
 
@@ -10581,6 +10581,7 @@ section[id] {
     0% {
         transform: translate3d(0, 0, 0);
     }
+
     100% {
         transform: translate3d(0, -50%, 0);
     }
@@ -10590,6 +10591,7 @@ section[id] {
     0% {
         transform: translate3d(0, -50%, 0);
     }
+
     100% {
         transform: translate3d(0, 0, 0);
     }
@@ -10730,13 +10732,34 @@ section[id] {
     transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.rlabz-glb-close { top: 1.5rem; right: 1.5rem; }
-.rlabz-glb-prev { left: 1.5rem; top: 50%; transform: translateY(-50%); }
-.rlabz-glb-next { right: 1.5rem; top: 50%; transform: translateY(-50%); }
+.rlabz-glb-close {
+    top: 1.5rem;
+    right: 1.5rem;
+}
 
-.rlabz-glb-close:hover { background: #F9440D; border-color: #F9440D; transform: scale(1.06); }
+.rlabz-glb-prev {
+    left: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.rlabz-glb-next {
+    right: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.rlabz-glb-close:hover {
+    background: #F9440D;
+    border-color: #F9440D;
+    transform: scale(1.06);
+}
+
 .rlabz-glb-prev:hover,
-.rlabz-glb-next:hover { background: #27A3FF; border-color: #27A3FF; }
+.rlabz-glb-next:hover {
+    background: #27A3FF;
+    border-color: #27A3FF;
+}
 
 /* Gallery Responsive Breakpoints */
 @media (max-width: 992px) {
@@ -10805,6 +10828,7 @@ section[id] {
 
 /* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
+
     .rlabz-gallery-track.dir-up,
     .rlabz-gallery-track.dir-down {
         animation: none !important;
@@ -10821,5 +10845,479 @@ section[id] {
 
     .rlabz-gallery-group[aria-hidden="true"] {
         display: none;
+    }
+}
+
+/* =====================================================
+   RLABZ INTRODUCTION & THREE BRANCHES SHOWCASE
+   Transformed #aboutUsSection (Development, Design, Training)
+   ===================================================== */
+.premium-about-section.rlabz-intro-section {
+    padding: 5.5rem 2rem 5rem;
+    min-height: auto;
+    display: block;
+    background: #f8fafc;
+    overflow: hidden;
+}
+
+.rlabz-intro-container {
+    position: relative;
+    z-index: 2;
+    max-width: 1320px;
+    margin: 0 auto;
+}
+
+.rlabz-intro-header {
+    max-width: 820px;
+    margin: 0 auto 2.1rem;
+    text-align: center;
+}
+
+.rlabz-intro-est {
+    font-family: var(--font-body, 'Outfit', sans-serif);
+    font-size: 0.94rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #0b72ce;
+    margin: 0 0 0.55rem;
+}
+
+.rlabz-intro-heading {
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    font-size: clamp(1.85rem, 3.4vw, 2.7rem);
+    font-weight: 700;
+    color: #002C49;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin: 0 0 0.7rem;
+}
+
+.rlabz-intro-desc {
+    font-family: var(--font-body, 'Outfit', sans-serif);
+    font-size: 0.98rem;
+    color: #475569;
+    line-height: 1.65;
+    margin: 0 auto;
+    max-width: 720px;
+}
+
+/* Long Full-Width RLabZ Showcase Card (Distinct RLabZ Design + Opposing Vertical Slide Motion) */
+.rlabz-branches-viewport-wrap {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+}
+
+.rlabz-showcase-card {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0, 44, 73, 0.07), 0 4px 14px rgba(11, 83, 148, 0.04);
+    overflow: hidden;
+    padding: 2.5rem 3.75rem 1.35rem;
+    outline: none;
+}
+
+/* Signature RLabZ Top Accent & Soft Ambient Corner Glow (replaces diagonal split) */
+.rlabz-showcase-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #002C49 0%, #0b72ce 50%, #38bdf8 100%);
+    z-index: 5;
+    pointer-events: none;
+}
+
+.rlabz-showcase-diagonal-bg {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 90% 18%, rgba(39, 163, 255, 0.09) 0%, transparent 48%),
+        radial-gradient(circle at 8% 82%, rgba(11, 83, 148, 0.05) 0%, transparent 45%),
+        linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.rlabz-showcase-viewport {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    overflow: hidden;
+    padding: 0.4rem 0;
+}
+
+/* Smooth horizontal flex carousel stage (zero overlapping slides) */
+.rlabz-showcase-track {
+    display: flex;
+    width: 100%;
+    will-change: transform;
+}
+
+.rlabz-showcase-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    min-height: 315px;
+    display: grid;
+    grid-template-columns: 0.96fr 1.04fr;
+    gap: 2.5rem;
+    align-items: center;
+    padding: 0.25rem 0.5rem 1.35rem;
+    box-sizing: border-box;
+}
+
+.rlabz-showcase-slide.is-text-only {
+    grid-template-columns: 1fr;
+    max-width: 780px;
+    margin: 0 auto;
+    text-align: center;
+    justify-items: center;
+}
+
+.rlabz-slide-text-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.rlabz-slide-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #0b72ce;
+    margin-bottom: 0.6rem;
+}
+
+.rlabz-slide-eyebrow::before {
+    content: '';
+    width: 22px;
+    height: 2px;
+    background: #27A3FF;
+    border-radius: 999px;
+}
+
+.rlabz-showcase-slide.is-text-only .rlabz-slide-eyebrow {
+    justify-content: center;
+}
+
+.rlabz-slide-title {
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+    font-weight: 700;
+    color: #002C49;
+    margin: 0 0 0.4rem;
+    line-height: 1.18;
+}
+
+.rlabz-slide-tagline {
+    font-family: var(--font-body, 'Outfit', sans-serif);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #0b5394;
+    margin: 0 0 0.85rem;
+}
+
+.rlabz-slide-desc {
+    font-family: var(--font-body, 'Outfit', sans-serif);
+    font-size: 1.01rem;
+    color: #475569;
+    line-height: 1.72;
+    margin: 0;
+}
+
+.rlabz-slide-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1.25rem;
+}
+
+.rlabz-showcase-slide.is-text-only .rlabz-slide-tags {
+    justify-content: center;
+}
+
+.rlabz-slide-tags span {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #0b5394;
+    background: rgba(39, 163, 255, 0.09);
+    border: 1px solid rgba(39, 163, 255, 0.22);
+    border-radius: 999px;
+    padding: 0.28rem 0.75rem;
+}
+
+/* Multi-Image Showcase Media Grid (supports 1, 2, or 3+ photos per branch/phase) */
+.rlabz-slide-media-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rlabz-media-grid {
+    width: 100%;
+    display: grid;
+    gap: 0.85rem;
+}
+
+.rlabz-media-grid.media-count-1 {
+    grid-template-columns: 1fr;
+}
+
+.rlabz-media-grid.media-count-1 .rlabz-slide-image-frame {
+    height: 305px;
+}
+
+.rlabz-media-grid.media-count-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.rlabz-media-grid.media-count-2 .rlabz-slide-image-frame {
+    height: 285px;
+}
+
+.rlabz-media-grid.media-count-multi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.rlabz-media-grid.media-count-multi .rlabz-slide-image-frame {
+    height: 148px;
+}
+
+.rlabz-media-grid.media-count-multi .rlabz-slide-image-frame:first-child {
+    grid-column: 1 / -1;
+    height: 165px;
+}
+
+.rlabz-slide-image-frame {
+    position: relative;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #eef4fa;
+    border: 1px solid rgba(11, 83, 148, 0.14);
+    box-shadow: 0 14px 30px rgba(0, 44, 73, 0.1);
+}
+
+.rlabz-slide-image-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+    pointer-events: none;
+}
+
+.rlabz-showcase-card:hover .rlabz-slide-image-frame img {
+    transform: scale(1.03);
+}
+
+/* Edge Chevron Arrows Inside Long Card */
+.rlabz-branch-arrow {
+    position: absolute;
+    top: 44%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid #dbe4ef;
+    background: rgba(255, 255, 255, 0.94);
+    color: #002C49;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 44, 73, 0.08);
+    transition: all 0.2s ease;
+}
+
+.rlabz-branch-arrow:hover {
+    background: #0b72ce;
+    border-color: #0b72ce;
+    color: #ffffff;
+}
+
+.rlabz-branch-arrow.prev {
+    left: 14px;
+}
+
+.rlabz-branch-arrow.next {
+    right: 14px;
+}
+
+/* High-Contrast RLabZ Bottom Dock Navigation Pills */
+.rlabz-branches-pager {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    border-top: 1px solid #eef2f7;
+    padding-top: 1rem;
+    margin-top: 0.65rem;
+}
+
+.rlabz-branch-pager-item {
+    position: relative;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 0.52rem 0.95rem 0.65rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #64748b;
+    overflow: hidden;
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.rlabz-branch-pager-item:hover {
+    border-color: #0b72ce;
+    color: #002C49;
+}
+
+.rlabz-branch-pager-item.is-active {
+    background: rgba(11, 114, 206, 0.12);
+    border-color: #0b72ce;
+    color: #002C49;
+    box-shadow: 0 4px 12px rgba(11, 114, 206, 0.14);
+}
+
+.rlabz-pager-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background: rgba(100, 116, 139, 0.12);
+    font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #475569;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.rlabz-branch-pager-item.is-active .rlabz-pager-num {
+    background: #0b72ce;
+    color: #ffffff;
+}
+
+.rlabz-pager-name {
+    font-family: var(--font-body, 'Outfit', sans-serif);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.rlabz-branch-pager-item.is-active .rlabz-pager-name {
+    font-weight: 700;
+    color: #002C49;
+}
+
+.rlabz-pager-track-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3.5px;
+    background: rgba(11, 114, 206, 0.12);
+    overflow: hidden;
+}
+
+.rlabz-pager-track-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #0b72ce, #38bdf8);
+    transform: scaleX(0);
+    transform-origin: left center;
+}
+
+@media (max-width: 992px) {
+    .rlabz-showcase-card {
+        padding: 2rem 2.75rem 1.25rem;
+    }
+
+    .rlabz-showcase-slide {
+        gap: 1.75rem;
+        min-height: 280px;
+    }
+
+    .rlabz-media-grid.media-count-1 .rlabz-slide-image-frame {
+        height: 255px;
+    }
+
+    .rlabz-media-grid.media-count-2 .rlabz-slide-image-frame {
+        height: 235px;
+    }
+}
+
+@media (max-width: 768px) {
+    .premium-about-section.rlabz-intro-section {
+        padding: 3.75rem 1rem 3.5rem;
+    }
+
+    .rlabz-intro-header {
+        margin-bottom: 1.5rem;
+    }
+
+    .rlabz-showcase-card {
+        padding: 1.45rem 1.15rem 1.1rem;
+        border-radius: 20px;
+    }
+
+    .rlabz-showcase-slide {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        min-height: auto;
+        padding: 0 0 1rem;
+    }
+
+    .rlabz-slide-media-col {
+        order: -1;
+    }
+
+    .rlabz-media-grid.media-count-1 .rlabz-slide-image-frame {
+        height: 210px;
+    }
+
+    .rlabz-media-grid.media-count-2 .rlabz-slide-image-frame {
+        height: 165px;
+    }
+
+    .rlabz-branch-arrow {
+        display: none;
+    }
+
+    .rlabz-branches-pager {
+        gap: 0.45rem;
+    }
+
+    .rlabz-branch-pager-item {
+        padding: 0.42rem 0.7rem 0.54rem;
+    }
+
+    .rlabz-pager-name {
+        font-size: 0.78rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rlabz-showcase-track {
+        transition: none !important;
     }
 }

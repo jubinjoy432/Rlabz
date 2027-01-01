@@ -17,6 +17,7 @@ $usersPath = $isRootAdmin ? 'pages/users.php' : 'users.php';
 $sslPath = $isRootAdmin ? 'pages/ssl_certificates.php' : 'ssl_certificates.php';
 $announcementsPath = $isRootAdmin ? 'pages/announcements.php' : 'announcements.php';
 $galleryPath = $isRootAdmin ? 'pages/manage_gallery.php' : 'manage_gallery.php';
+$introBranchesPath = $isRootAdmin ? 'pages/manage_overview.php' : 'manage_overview.php';
 $themeJsPath = $isRootAdmin ? '../assets/js/theme.js' : '../../assets/js/theme.js';
 
 $sidebarUnreadCount = 0;
@@ -91,6 +92,9 @@ if (isset($pdo) && $pdo) {
             </a>
             
             <div class="sidebar-section-label">Admin</div>
+            <a href="<?php echo $introBranchesPath; ?>" class="sidebar-link <?php echo $currentPage == 'manage_overview.php' ? 'active' : ''; ?>">
+                <i class="fa-solid fa-layer-group"></i> Intro &amp; Branches
+            </a>
             <a href="<?php echo $galleryPath; ?>" class="sidebar-link <?php echo $currentPage == 'manage_gallery.php' ? 'active' : ''; ?>">
                 <i class="fa-solid fa-images"></i> Website Gallery
             </a>

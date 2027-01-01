@@ -39,7 +39,7 @@
         media="print" onload="this.media='all'">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print"
         onload="this.media='all'">
-    <link rel="stylesheet" href="assets/css/styles.css?v=3.5">
+    <link rel="stylesheet" href="assets/css/styles.css?v=4.1">
 
 </head>
 
@@ -769,78 +769,46 @@
 
         </div>
     </section>
-    <section class="premium-about-section" id="aboutUsSection">
+    <section class="premium-about-section rlabz-intro-section" id="aboutUsSection">
         <div class="about-bg-elements">
-            <!-- Modern sweeping gradient background elements instead of orbs -->
             <div class="bg-sweep blue-sweep"></div>
             <div class="bg-sweep cyan-sweep"></div>
         </div>
 
-        <div class="container relative-z">
-            <div class="about-asym-grid">
+        <div class="rlabz-intro-container">
+            <!-- Concise RLabZ Introduction Header -->
+            <header class="rlabz-intro-header">
+                <p class="rlabz-intro-est" id="rlabzIntroEst">
+                    Active Since July 2013 &mdash; Rajagiri Centre for Incubation
+                </p>
+                <h2 class="rlabz-intro-heading" id="rlabzIntroHeading">From a Campus Live-Lab to Rajagiri's Software &amp; Innovation Hub</h2>
+                <p class="rlabz-intro-desc" id="rlabzIntroDesc">
+                    RLabZ (Rajagiri Labs) is an initiative under the Rajagiri Centre for Incubation by the School of Computer Science, Rajagiri College of Social Sciences (Autonomous), Kalamassery.
+                </p>
+            </header>
 
-                <!-- Left Column: Striking Image Composition -->
-                <div class="about-visual-column">
-                    <div class="visual-composition">
-                        <!-- Main Hero Image -->
-                        <div class="img-hero reveal-scale">
-                            <img src="assets/images/Team-meeting.webp" loading="lazy" width="800" height="600"
-                                alt="Collaborative workspace at RLabz">
-                            <div class="img-glow"></div>
-                        </div>
+            <!-- Long Horizontal Card Showcase (icswhmh-inspired in RLabZ Light Theme) -->
+            <div class="rlabz-branches-viewport-wrap" id="rlabzBranchesShowcase">
+                <div class="rlabz-showcase-card" id="rlabzShowcaseCard" tabindex="0" aria-label="RLabZ Phases and Branches">
+                    <div class="rlabz-showcase-diagonal-bg" aria-hidden="true"></div>
 
-                        <!-- Secondary Overlapping Image -->
-                        <div class="img-overlap reveal-slide-right">
-                            <img src="assets/images/Incubation-center.webp" loading="lazy" width="800" height="600"
-                                alt="Mentorship at RLabz">
-                        </div>
+                    <button type="button" class="rlabz-branch-arrow prev" id="rlabzBranchPrev" aria-label="Previous phase">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
 
-                        <!-- Floating Stat Card -->
-                        <div class="floating-stat-card reveal-up" style="animation-delay: 0.3s;">
-                            <div class="stat-icon"><i class="fa-solid fa-rocket"></i></div>
-                            <div class="stat-info">
-                                <h3>Innovation Hub</h3>
-                                <p>Technopark TBI & KSIDC Supported</p>
-                            </div>
-                        </div>
-
-                        <!-- Decorative dots -->
-                        <div class="visual-deco"></div>
-                    </div>
-                </div>
-
-                <!-- Right Column: Bold Typography & Elegant Content -->
-                <div class="about-content-column">
-                    <h2 class="about-heading reveal-up">
-                        <span class="heading-word">Empowering</span><br>
-                        <span class="text-gradient heading-word">Innovators.</span>
-                    </h2>
-
-                    <p class="about-lead reveal-up">
-                        RLabZ is an initiative under Rajagiri Centre for Incubation by the School of Computer Science.
-                        We exist to maintain the axiomatic spirit of Rajagiri — <b>'Relentlessly towards
-                            Excellence'</b>.
-                    </p>
-
-                    <blockquote class="about-quote reveal-up">
-                        "Winners are not people who never fail but people who never quit."
-                    </blockquote>
-
-                    <!-- Elegant Incubation Card -->
-                    <div class="incubation-card glass-premium reveal-up">
-                        <div class="card-icon-wrapper">
-                            <i class="fa-solid fa-lightbulb"></i>
-                        </div>
-                        <div class="card-text">
-                            <h3>Rajagiri Incubation Centre</h3>
-                            <p>
-                                Providing RCSS alumni and students with world-class facilities to design and develop
-                                working models of their innovative ideas, supported by committed faculty members.
-                            </p>
+                    <div class="rlabz-showcase-viewport" id="rlabzBranchesStage">
+                        <div class="rlabz-showcase-track" id="rlabzBranchesTrack">
+                            <!-- Dynamically populated slides from overview_branches.php -->
                         </div>
                     </div>
-                </div>
 
+                    <button type="button" class="rlabz-branch-arrow next" id="rlabzBranchNext" aria-label="Next phase">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+
+                    <!-- Bottom Segmented Numbered Progress Bar (inside bottom of card) -->
+                    <div class="rlabz-branches-pager" id="rlabzBranchesPager" aria-label="Phase navigation"></div>
+                </div>
             </div>
         </div>
     </section>
@@ -2466,9 +2434,11 @@
     <!-- Main Script -->
     <script src="assets/js/projects-data.js"></script>
     <script src="assets/js/stats-loader.js?v=2.2"></script>
-    <script src="assets/js/script.js?v=2.3"></script>
+    <script src="assets/js/script.js?v=2.4"></script>
     <script src="assets/js/gallery.js?v=1.0"></script>
     <script src="assets/js/internship-announcement.js?v=1.0"></script>
+    <script src="assets/js/overview-branches.js?v=1.4"></script>
+    <script src="assets/js/nav-top-fade.js?v=1.1"></script>
 
 
 
