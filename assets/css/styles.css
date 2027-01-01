@@ -11321,3 +11321,70 @@ section[id] {
         transition: none !important;
     }
 }
+
+.rlabz-required-star {
+    color: #ef4444;
+    font-weight: 700;
+    margin-left: 2px;
+}
+
+/* Contact Form Enhancements: Honeypot, Inline Validation & Submission Feedback */
+.rlabz-hp-field {
+    position: absolute;
+    left: -9999px;
+    top: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.contact-field-error {
+    display: none;
+    color: #dc2626;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 0.35rem;
+}
+
+.contact-field-error.visible {
+    display: block;
+}
+
+.contact-form-grid input.is-invalid,
+.contact-form-grid textarea.is-invalid,
+.contact-form-grid .phone-input-group.is-invalid {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12) !important;
+}
+
+.contact-form-feedback {
+    padding: 0.9rem 1.15rem;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+}
+
+.contact-form-feedback.is-success {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+}
+
+.contact-form-feedback.is-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+}
+
+.submit-btn:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}

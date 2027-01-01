@@ -2795,3 +2795,18 @@ body.dark-mode .admin-gallery-thumb,
     gap: 0.5rem;
     flex: 1;
 }
+
+/* Required Field Indicator Asterisk (NOT NULL / mandatory inputs) */
+.required,
+label .required {
+    color: #ef4444 !important;
+    font-weight: 700;
+    margin-left: 2px;
+}
+
+body.dark-mode .required,
+[data-theme="dark"] .required,
+body.dark-mode label .required,
+[data-theme="dark"] label .required {
+    color: #f87171 !important;
+}

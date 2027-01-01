@@ -39,7 +39,7 @@
         media="print" onload="this.media='all'">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print"
         onload="this.media='all'">
-    <link rel="stylesheet" href="assets/css/styles.css?v=4.1">
+    <link rel="stylesheet" href="assets/css/styles.css?v=4.3">
 
 </head>
 
@@ -2019,43 +2019,63 @@
                         contact us.</p>
                 </div>
 
-                <form class="contact-form-grid" id="contactForm" action="https://formsubmit.co/rlabzresearch@rajagiri.edu"
-                    method="POST">
+                <form class="contact-form-grid" id="contactForm" action="admin/api/contact_submit.php"
+                    method="POST" novalidate>
+                    <input type="hidden" name="csrf_token" id="contactCsrfToken" value="">
+                    <div class="rlabz-hp-field" aria-hidden="true">
+                        <label for="contactHpUrl">Leave this field blank</label>
+                        <input type="text" id="contactHpUrl" name="hp_url" tabindex="-1" autocomplete="off">
+                    </div>
+
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="firstName">First Name</label>
-                            <input type="text" id="firstName" name="firstName" placeholder="Enter your first name"
+                            <label for="firstName">First Name <span class="rlabz-required-star">*</span></label>
+                            <input type="text" id="firstName" name="firstName" maxlength="80" placeholder="Enter your first name"
                                 required>
+                            <div class="contact-field-error" id="errFirstName"></div>
                         </div>
                         <div class="form-group">
-                            <label for="lastName">Last Name</label>
-                            <input type="text" id="lastName" name="lastName" placeholder="Enter your last name"
+                            <label for="lastName">Last Name <span class="rlabz-required-star">*</span></label>
+                            <input type="text" id="lastName" name="lastName" maxlength="80" placeholder="Enter your last name"
                                 required>
+                            <div class="contact-field-error" id="errLastName"></div>
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="email">Email</label>
-                            <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                            <label for="email">Email <span class="rlabz-required-star">*</span></label>
+                            <input type="email" id="email" name="email" maxlength="180" placeholder="Enter your email" required>
+                            <div class="contact-field-error" id="errEmail"></div>
                         </div>
                         <div class="form-group">
                             <label for="phone">Contact Details</label>
                             <div class="phone-input-group">
                                 <span class="country-code">+91</span>
-                                <input type="tel" id="phone" name="phone" placeholder="Enter your contact number">
+                                <input type="tel" id="phone" name="phone" maxlength="25" placeholder="Enter your contact number">
                             </div>
+                            <div class="contact-field-error" id="errPhone"></div>
                         </div>
                     </div>
 
                     <div class="form-group full-width">
-                        <label for="message">Message</label>
-                        <textarea id="message" name="message" placeholder="Enter your message" rows="4"
-                            required></textarea>
+                        <label for="contactSubject">Subject <span class="rlabz-required-star">*</span></label>
+                        <input type="text" id="contactSubject" name="subject" minlength="3" maxlength="150"
+                            placeholder="What is your enquiry about?" required>
+                        <div class="contact-field-error" id="errSubject"></div>
                     </div>
 
+                    <div class="form-group full-width">
+                        <label for="message">Message <span class="rlabz-required-star">*</span></label>
+                        <textarea id="message" name="message" placeholder="Enter your message" rows="4" minlength="5" maxlength="4000"
+                            required></textarea>
+                        <div class="contact-field-error" id="errMessage"></div>
+                    </div>
+
+                    <div id="contactFormFeedback" class="contact-form-feedback" role="status" aria-live="polite" style="display: none;"></div>
+
                     <div class="form-actions">
-                        <button type="submit" class="submit-btn">Send a Message</button>
+                        <button type="submit" class="submit-btn" id="contactSubmitBtn">Send a Message</button>
                     </div>
                 </form>
             </div>
@@ -2434,7 +2454,7 @@
     <!-- Main Script -->
     <script src="assets/js/projects-data.js"></script>
     <script src="assets/js/stats-loader.js?v=2.2"></script>
-    <script src="assets/js/script.js?v=2.4"></script>
+    <script src="assets/js/script.js?v=2.5"></script>
     <script src="assets/js/gallery.js?v=1.0"></script>
     <script src="assets/js/internship-announcement.js?v=1.0"></script>
     <script src="assets/js/overview-branches.js?v=1.4"></script>

@@ -9,7 +9,7 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 // Determine path offset based on current location
 $isRootAdmin = (basename(dirname($_SERVER['PHP_SELF'])) === 'admin');
 $faviconPath = $isRootAdmin ? "../assets/images/rlabz-icon.png?v=2" : "../../assets/images/rlabz-icon.png?v=2";
-$cssPath = $isRootAdmin ? 'assets/css/admin_style.css?v=2.6' : '../assets/css/admin_style.css?v=2.6';
+$cssPath = $isRootAdmin ? 'assets/css/admin_style.css?v=2.7' : '../assets/css/admin_style.css?v=2.7';
 $homePath = $isRootAdmin ? 'pages/overview.php' : 'overview.php';
 $managePath = $isRootAdmin ? 'pages/manage_projects.php' : 'manage_projects.php';
 $addPath = $isRootAdmin ? 'pages/add_project.php' : 'add_project.php';

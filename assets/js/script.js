@@ -1566,25 +1566,174 @@ document.addEventListener('DOMContentLoaded', () => {
 
 document.addEventListener('DOMContentLoaded', () => {
     // =========================================
-    // Contact Form Handling
+    // Contact Form Handling (Real SMTP Backend)
     // =========================================
     const contactForm = document.getElementById('contactForm');
     if (contactForm) {
-        contactForm.addEventListener('submit', (e) => {
+        const CONTACT_API = 'admin/api/contact_submit.php';
+        const csrfInput = document.getElementById('contactCsrfToken');
+        const submitBtn = document.getElementById('contactSubmitBtn') || contactForm.querySelector('.submit-btn');
+        const feedbackEl = document.getElementById('contactFormFeedback');
+        let isSubmittingContact = false;
+
+        const fieldMap = {
+            firstName: { el: document.getElementById('firstName'), err: document.getElementById('errFirstName') },
+            lastName: { el: document.getElementById('lastName'), err: document.getElementById('errLastName') },
+            email: { el: document.getElementById('email'), err: document.getElementById('errEmail') },
+            phone: { el: document.getElementById('phone'), err: document.getElementById('errPhone'), wrap: contactForm.querySelector('.phone-input-group') },
+            subject: { el: document.getElementById('contactSubject'), err: document.getElementById('errSubject') },
+            message: { el: document.getElementById('message'), err: document.getElementById('errMessage') }
+        };
+
+        async function refreshContactCsrfToken() {
+            try {
+                const res = await fetch(`${CONTACT_API}?action=token`, { cache: 'no-store' });
+                const data = await res.json();
+                if (data && data.success && data.csrf_token && csrfInput) {
+                    csrfInput.value = data.csrf_token;
+                    return data.csrf_token;
+                }
+            } catch (err) {
+                console.warn('Contact CSRF prefetch failed:', err);
+            }
+            return csrfInput ? csrfInput.value : '';
+        }
+
+        function clearContactErrors() {
+            Object.values(fieldMap).forEach((f) => {
+                if (f.el) f.el.classList.remove('is-invalid');
+                if (f.wrap) f.wrap.classList.remove('is-invalid');
+                if (f.err) {
+                    f.err.textContent = '';
+                    f.err.classList.remove('visible');
+                }
+            });
+            if (feedbackEl) {
+                feedbackEl.style.display = 'none';
+                feedbackEl.classList.remove('is-success', 'is-error');
+                feedbackEl.innerHTML = '';
+            }
+        }
+
+        function setFieldError(key, msg) {
+            const f = fieldMap[key];
+            if (!f) return;
+            if (f.wrap) f.wrap.classList.add('is-invalid');
+            else if (f.el) f.el.classList.add('is-invalid');
+            if (f.err) {
+                f.err.textContent = msg;
+                f.err.classList.add('visible');
+            }
+        }
+
+        function showContactFeedback(type, msg) {
+            if (!feedbackEl) return;
+            const isSuccess = type === 'success';
+            feedbackEl.classList.remove('is-success', 'is-error');
+            feedbackEl.classList.add(isSuccess ? 'is-success' : 'is-error');
+            const icon = isSuccess ? 'fa-circle-check' : 'fa-circle-exclamation';
+            feedbackEl.innerHTML = `<i class="fa-solid ${icon}" style="margin-top: 2px;"></i><span></span>`;
+            feedbackEl.querySelector('span').textContent = msg;
+            feedbackEl.style.display = 'flex';
+        }
+
+        function validateContactClient() {
+            const errs = {};
+            const first = (fieldMap.firstName.el?.value || '').trim();
+            const last = (fieldMap.lastName.el?.value || '').trim();
+            const emailVal = (fieldMap.email.el?.value || '').trim();
+            const phoneVal = (fieldMap.phone.el?.value || '').trim();
+            const subj = (fieldMap.subject.el?.value || '').trim();
+            const msg = (fieldMap.message.el?.value || '').trim();
+
+            if (!first || first.length > 80) errs.firstName = 'First name is required (max 80 characters).';
+            if (!last || last.length > 80) errs.lastName = 'Last name is required (max 80 characters).';
+            if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailVal) || emailVal.length > 180) {
+                errs.email = 'Please enter a valid email address.';
+            }
+            if (phoneVal && !/^[+\d\s\-().]{6,25}$/.test(phoneVal)) {
+                errs.phone = 'Please enter a valid phone number or leave it blank.';
+            }
+            if (!subj || subj.length < 3 || subj.length > 150) {
+                errs.subject = 'Subject is required (3 to 150 characters).';
+            }
+            if (!msg || msg.length < 5 || msg.length > 4000) {
+                errs.message = 'Message is required (5 to 4000 characters).';
+            }
+            return errs;
+        }
+
+        Object.keys(fieldMap).forEach((k) => {
+            const f = fieldMap[k];
+            f.el?.addEventListener('input', () => {
+                f.el.classList.remove('is-invalid');
+                if (f.wrap) f.wrap.classList.remove('is-invalid');
+                if (f.err) {
+                    f.err.textContent = '';
+                    f.err.classList.remove('visible');
+                }
+            });
+        });
+
+        refreshContactCsrfToken();
+
+        contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const submitBtn = contactForm.querySelector('.submit-btn');
-            const originalText = submitBtn.textContent;
+            if (isSubmittingContact) return;
 
-            submitBtn.textContent = 'Sending...';
-            submitBtn.disabled = true;
+            clearContactErrors();
+            const clientErrors = validateContactClient();
+            if (Object.keys(clientErrors).length > 0) {
+                Object.entries(clientErrors).forEach(([k, m]) => setFieldError(k, m));
+                showContactFeedback('error', 'Please fill in all required fields with valid information.');
+                return;
+            }
 
-            // Simulate API call
-            setTimeout(() => {
-                alert('Thank you! Your message has been sent successfully.');
-                contactForm.reset();
-                submitBtn.textContent = originalText;
-                submitBtn.disabled = false;
-            }, 1500);
+            isSubmittingContact = true;
+            const originalHtml = submitBtn ? submitBtn.innerHTML : 'Send a Message';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+            }
+
+            try {
+                if (csrfInput && !csrfInput.value) {
+                    await refreshContactCsrfToken();
+                }
+
+                const fd = new FormData(contactForm);
+                const res = await fetch(CONTACT_API, {
+                    method: 'POST',
+                    body: fd
+                });
+                const data = await res.json().catch(() => null);
+
+                if (res.ok && data && data.success === true) {
+                    contactForm.reset();
+                    if (data.csrf_token && csrfInput) {
+                        csrfInput.value = data.csrf_token;
+                    } else {
+                        refreshContactCsrfToken();
+                    }
+                    showContactFeedback('success', data.message || 'Thank you! Your message has been sent.');
+                } else {
+                    if (data && data.errors && typeof data.errors === 'object') {
+                        Object.entries(data.errors).forEach(([k, m]) => setFieldError(k, m));
+                    }
+                    const errMsg = (data && data.message)
+                        ? data.message
+                        : 'Could not send your message. Please try again later or email rlabzresearch@rajagiri.edu directly.';
+                    showContactFeedback('error', errMsg);
+                }
+            } catch (err) {
+                showContactFeedback('error', 'Network error while connecting to the mail server. Please try again.');
+            } finally {
+                isSubmittingContact = false;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalHtml;
+                }
+            }
         });
     }
 
