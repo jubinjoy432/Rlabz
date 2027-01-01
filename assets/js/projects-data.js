@@ -13,8 +13,8 @@ let projectsLoadedPromise = null;
 function fetchProjects() {
     if (projectsLoadedPromise) return projectsLoadedPromise;
 
-    const apiPath = window.location.pathname.includes('/public/') 
-        ? '../admin/api/public_projects.php' 
+    const apiPath = window.location.pathname.includes('/public/')
+        ? '../admin/api/public_projects.php'
         : 'admin/api/public_projects.php';
 
     projectsLoadedPromise = fetch(apiPath)
@@ -23,7 +23,7 @@ function fetchProjects() {
             return response.json();
         })
         .then(data => {
-            if(data && !data.error && Array.isArray(data)) {
+            if (data && !data.error && Array.isArray(data)) {
                 // Fix image paths to be relative to public/ directory
                 data.forEach(p => {
                     if (p.thumbnail && !p.thumbnail.startsWith('http') && !p.thumbnail.startsWith('../')) p.thumbnail = '../' + p.thumbnail;

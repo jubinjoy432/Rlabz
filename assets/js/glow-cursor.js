@@ -11,7 +11,7 @@
   // Do not run in environments without window / WebGL2
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
-const VERTEX = `#version 300 es
+  const VERTEX = `#version 300 es
 in vec2 aPosition;
 uniform vec2 uTexel;
 out vec2 vUv;
@@ -28,7 +28,7 @@ void main() {
   gl_Position = vec4(aPosition, 0.0, 1.0);
 }`;
 
-const HEADER = `#version 300 es
+  const HEADER = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 in vec2 vUv;
@@ -39,7 +39,7 @@ in vec2 vB;
 out vec4 outColor;
 `;
 
-const SPLAT = `${HEADER}
+  const SPLAT = `${HEADER}
 uniform sampler2D uTarget;
 uniform float uAspect;
 uniform vec2 uA;
@@ -85,7 +85,7 @@ void main() {
   outColor = vec4(result, 1.0);
 }`;
 
-const ADVECT = `${HEADER}
+  const ADVECT = `${HEADER}
 uniform sampler2D uVelocity;
 uniform sampler2D uSource;
 uniform vec2 uVelocityTexel;
@@ -96,7 +96,7 @@ void main() {
   outColor = texture(uSource, coord) * uDecay;
 }`;
 
-const MACCORMACK = `${HEADER}
+  const MACCORMACK = `${HEADER}
 uniform sampler2D uVelocity;
 uniform sampler2D uSource;
 uniform sampler2D uForward;
@@ -119,7 +119,7 @@ void main() {
   outColor = clamp(corrected, low, high) * uDecay;
 }`;
 
-const DIVERGENCE = `${HEADER}
+  const DIVERGENCE = `${HEADER}
 uniform sampler2D uVelocity;
 void main() {
   float left = texture(uVelocity, vL).x;
@@ -134,14 +134,14 @@ void main() {
   outColor = vec4(0.5 * (right - left + top - bottom), 0.0, 0.0, 1.0);
 }`;
 
-const SCALE = `${HEADER}
+  const SCALE = `${HEADER}
 uniform sampler2D uSource;
 uniform float uValue;
 void main() {
   outColor = texture(uSource, vUv) * uValue;
 }`;
 
-const PRESSURE = `${HEADER}
+  const PRESSURE = `${HEADER}
 uniform sampler2D uPressure;
 uniform sampler2D uDivergence;
 void main() {
@@ -153,7 +153,7 @@ void main() {
   outColor = vec4((left + right + bottom + top - divergence) * 0.25, 0.0, 0.0, 1.0);
 }`;
 
-const GRADIENT = `${HEADER}
+  const GRADIENT = `${HEADER}
 uniform sampler2D uPressure;
 uniform sampler2D uVelocity;
 void main() {
@@ -165,7 +165,7 @@ void main() {
   outColor = vec4(velocity, 0.0, 1.0);
 }`;
 
-const SHADE = `
+  const SHADE = `
 uniform vec3 uColor;
 uniform vec3 uSecondary;
 uniform float uIntensity;
@@ -180,7 +180,7 @@ vec3 shade(vec3 dye) {
 }
 `;
 
-const PREFILTER = `${HEADER}${SHADE}
+  const PREFILTER = `${HEADER}${SHADE}
 uniform sampler2D uDye;
 uniform vec2 uDyeTexel;
 void main() {
@@ -192,7 +192,7 @@ void main() {
   outColor = vec4(light * 0.25, 1.0);
 }`;
 
-const DOWN = `${HEADER}
+  const DOWN = `${HEADER}
 uniform sampler2D uSource;
 uniform vec2 uSourceTexel;
 void main() {
@@ -205,7 +205,7 @@ void main() {
   outColor = vec4(color / 8.0, 1.0);
 }`;
 
-const UP = `${HEADER}
+  const UP = `${HEADER}
 uniform sampler2D uSource;
 uniform vec2 uSourceTexel;
 void main() {
@@ -221,7 +221,7 @@ void main() {
   outColor = vec4(color / 12.0, 1.0);
 }`;
 
-const DISPLAY = `${HEADER}${SHADE}
+  const DISPLAY = `${HEADER}${SHADE}
 uniform sampler2D uDye;
 uniform sampler2D uBloom;
 uniform float uGlow;
@@ -259,50 +259,50 @@ void main() {
   }
 }`;
 
-const QUALITY = {
-  low: { sim: 96, dye: 384 },
-  medium: { sim: 128, dye: 576 },
-  high: { sim: 160, dye: 768 }
-};
+  const QUALITY = {
+    low: { sim: 96, dye: 384 },
+    medium: { sim: 128, dye: 576 },
+    high: { sim: 160, dye: 768 }
+  };
 
-const PRESSURE_STEPS = 20;
-const FLOW = 0.75;
-const BLOOM_LEVELS = 5;
+  const PRESSURE_STEPS = 20;
+  const FLOW = 0.75;
+  const BLOOM_LEVELS = 5;
 
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-const compile = (gl, type, source) => {
-  const shader = gl.createShader(type);
-  if (!shader) return null;
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-  gl.deleteShader(shader);
-  return null;
-};
+  const compile = (gl, type, source) => {
+    const shader = gl.createShader(type);
+    if (!shader) return null;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
+    gl.deleteShader(shader);
+    return null;
+  };
 
-const toHsv = ([r, g, b]) => {
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const delta = max - min;
-  let hue = 0;
-  if (delta > 0) {
-    if (max === r) hue = ((g - b) / delta) % 6;
-    else if (max === g) hue = (b - r) / delta + 2;
-    else hue = (r - g) / delta + 4;
-  }
-  return [(hue * 60 + 360) % 360, max > 0 ? delta / max : 0, max];
-};
+  const toHsv = ([r, g, b]) => {
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const delta = max - min;
+    let hue = 0;
+    if (delta > 0) {
+      if (max === r) hue = ((g - b) / delta) % 6;
+      else if (max === g) hue = (b - r) / delta + 2;
+      else hue = (r - g) / delta + 4;
+    }
+    return [(hue * 60 + 360) % 360, max > 0 ? delta / max : 0, max];
+  };
 
-const fromHsv = (hue, saturation, value) => {
-  const h = (((hue % 360) + 360) % 360) / 60;
-  const c = value * saturation;
-  const x = c * (1 - Math.abs((h % 2) - 1));
-  const m = value - c;
-  const [r, g, b] =
-    h < 1 ? [c, x, 0] : h < 2 ? [x, c, 0] : h < 3 ? [0, c, x] : h < 4 ? [0, x, c] : h < 5 ? [x, 0, c] : [c, 0, x];
-  return [r + m, g + m, b + m];
-};
+  const fromHsv = (hue, saturation, value) => {
+    const h = (((hue % 360) + 360) % 360) / 60;
+    const c = value * saturation;
+    const x = c * (1 - Math.abs((h % 2) - 1));
+    const m = value - c;
+    const [r, g, b] =
+      h < 1 ? [c, x, 0] : h < 2 ? [x, c, 0] : h < 3 ? [0, c, x] : h < 4 ? [0, x, c] : h < 5 ? [x, 0, c] : [c, 0, x];
+    return [r + m, g + m, b + m];
+  };
 
 
 
@@ -920,9 +920,9 @@ const fromHsv = (hue, saturation, value) => {
 
     function detectTheme() {
       const isDark = document.documentElement.classList.contains('dark-mode') ||
-                     (document.body && document.body.classList.contains('dark-mode')) ||
-                     document.documentElement.getAttribute('data-theme') === 'dark' ||
-                     (localStorage.getItem('rlabz_theme') === 'dark');
+        (document.body && document.body.classList.contains('dark-mode')) ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        (localStorage.getItem('rlabz_theme') === 'dark');
       return isDark ? 'dark' : 'light';
     }
 

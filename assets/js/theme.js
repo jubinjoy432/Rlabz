@@ -185,6 +185,17 @@
                 });
             });
         }
+
+        // Universal Navbar Scroll State (ensures .scrolled works even on pages without script.js)
+        const premiumNav = document.querySelector('.premium-nav');
+        if (premiumNav && !premiumNav.dataset.universalScrollBound) {
+            premiumNav.dataset.universalScrollBound = '1';
+            const syncNavScroll = () => {
+                premiumNav.classList.toggle('scrolled', window.scrollY > 50);
+            };
+            window.addEventListener('scroll', syncNavScroll, { passive: true });
+            syncNavScroll();
+        }
     }
 
     function initBackToTop() {
